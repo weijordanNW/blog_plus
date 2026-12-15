@@ -48,5 +48,13 @@ module.exports = {
       host: process.env.COS_HOST,
       prefixKey: 'feishu',
     },
+    qiniu: {
+      secretId: process.env.QINIU_SECRET_ID,
+      secretKey: process.env.QINIU_SECRET_KEY,
+      bucket: process.env.QINIU_BUCKET,
+      region: process.env.QINIU_REGION,
+      host: process.env.QINIU_HOST,
+      prefixKey: 'feishu',
+    },
   }
 }

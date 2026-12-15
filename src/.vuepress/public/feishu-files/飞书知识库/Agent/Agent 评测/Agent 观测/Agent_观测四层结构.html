@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 观测 · 四层结构</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;600&family=Noto+Serif+SC:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    color-scheme: light;
+    --paper: #ffffff;
+    --paper-2: #ececec;
+    --surface: #f5f5f5;
+    --ink: #2d3142;
+    --muted: #4f5d75;
+    --soft: #7a8399;
+    --rule: rgba(45, 49, 66, 0.12);
+    --rule-solid: #bfc0c0;
+    --accent: #eb6c36;
+    --accent-tint: rgba(235, 108, 54, 0.08);
+    --link: #2e5aa8;
+    --font-sans: 'Geist', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+    --font-serif: 'Instrument Serif', 'Noto Serif SC', serif;
+    --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #121212;
+    --paper-2: #393e53;
+    --surface: #393e53;
+    --ink: #f5f5f5;
+    --muted: #bfc0c0;
+    --soft: #8e98ac;
+    --rule: rgba(245, 245, 245, 0.12);
+    --rule-solid: rgba(191, 192, 192, 0.25);
+    --accent: #f08a59;
+    --accent-tint: rgba(240, 138, 89, 0.10);
+    --link: #6a95d8;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #121212;
+      --paper-2: #393e53;
+      --surface: #393e53;
+      --ink: #f5f5f5;
+      --muted: #bfc0c0;
+      --soft: #8e98ac;
+      --rule: rgba(245, 245, 245, 0.12);
+      --rule-solid: rgba(191, 192, 192, 0.25);
+      --accent: #f08a59;
+      --accent-tint: rgba(240, 138, 89, 0.10);
+      --link: #6a95d8;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 3rem 2rem 4rem;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 1240px; margin: 0 auto; }
+
+  .header { margin-bottom: 2rem; }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 2.6vw + 1rem, 2.5rem);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.75rem;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 64ch;
+  }
+
+  .diagram { margin-top: 2.5rem; overflow-x: auto; }
+
+  .diagram svg {
+    width: 100%;
+    min-width: 900px;
+    height: auto;
+    display: block;
+    font-family: var(--font-sans);
+  }
+
+  .t-idx { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.14em; fill: var(--soft); }
+  .t-tag { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; fill: var(--muted); }
+  .t-tag-a { font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.16em; fill: var(--accent); }
+  .t-head { font-size: 16px; font-weight: 600; fill: var(--ink); }
+  .t-name { font-size: 12px; font-weight: 600; fill: var(--ink); }
+  .t-big { font-size: 20px; font-weight: 500; fill: var(--ink); letter-spacing: -0.01em; }
+  .t-body { font-size: 12px; fill: var(--muted); }
+  .t-soft { font-size: 12px; fill: var(--soft); }
+  .t-mono { font-family: var(--font-mono); font-size: 9px; fill: var(--muted); }
+  .t-mono-soft { font-family: var(--font-mono); font-size: 9px; fill: var(--soft); }
+
+  .cards {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 0.85fr;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  @media (max-width: 860px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 1.25rem;
+  }
+
+  .card .eyebrow {
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    color: var(--soft);
+    margin-bottom: 0.6rem;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.875rem;
+    padding-bottom: 0.875rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .card-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .card-dot.coral { background: var(--accent); }
+  .card-dot.ink { background: var(--ink); }
+  .card-dot.muted { background: var(--muted); }
+
+  .card h3 { font-size: 0.9rem; font-weight: 600; letter-spacing: -0.005em; }
+
+  .card p, .card li {
+    color: var(--muted);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .card ul { list-style: none; }
+  .card li { padding-left: 0.9rem; position: relative; margin-bottom: 0.35rem; }
+  .card li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--soft);
+    font-size: 0.75rem;
+  }
+
+  .footer {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--soft);
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <header class="header">
+      <p class="eyebrow">Layer stack · Agent observability</p>
+      <h1>Agent 观测：把一次执行摊开成可查的证据</h1>
+      <p class="subtitle">从「它到底做了什么」到「这条链路存在哪」，四层拆完 Agent 观测：目的、三类基础信号、Trace 与 Span 的结构，以及数据从插装到查询的全程。</p>
+    </header>
+
+    <div class="diagram">
+      <svg viewBox="0 0 1200 880" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="agentobs-title agentobs-desc">
+        <title id="agentobs-title">Agent 观测的四层结构</title>
+        <desc id="agentobs-desc">自上而下的四层图：第一层是让执行过程可见、可追踪、可分析的目的；第二层展开 Trace、Metrics、Logs 三类基础信号及各自回答的问题；第三层拆解 Trace 与 Span 的父子结构，以及模型调用 span 与工具执行 span 的特有属性；第四层画出插装采集、过滤清洗与采样、分信号存储、统一查询的完整链路，底部一行是平台选型备注。</desc>
+
+        <rect width="100%" height="100%" fill="var(--paper)"/>
+
+        <!-- 左侧阅读方向 -->
+        <line x1="100" y1="104" x2="100" y2="700" stroke="var(--rule-solid)" stroke-width="1"/>
+        <polygon points="96,700 104,700 100,708" fill="var(--soft)"/>
+        <text x="100" y="92" class="t-soft" text-anchor="middle" font-weight="500">目的</text>
+        <text x="100" y="728" class="t-soft" text-anchor="middle" font-weight="500">管道</text>
+
+        <!-- 层叠轮廓与分隔 -->
+        <rect x="140" y="72" width="920" height="720" fill="none" stroke="var(--rule-solid)" stroke-width="1"/>
+        <line x1="140" y1="176" x2="1060" y2="176" stroke="var(--rule)" stroke-width="1"/>
+        <line x1="140" y1="344" x2="1060" y2="344" stroke="var(--rule)" stroke-width="1"/>
+        <line x1="140" y1="592" x2="1060" y2="592" stroke="var(--rule)" stroke-width="1"/>
+        <rect x="140" y="344" width="920" height="248" fill="var(--accent-tint)" stroke="var(--accent)" stroke-width="1.2"/>
+
+        <!-- L4 · 目的 -->
+        <text x="164" y="104" class="t-idx">L4</text>
+        <text x="196" y="104" class="t-big">让 Agent 的执行过程可见、可追踪、可分析</text>
+        <text x="164" y="144" class="t-body">一次任务结束，留下的不只是一句回答，而是一条可回放、可对比、可归因的路径。</text>
+
+        <!-- L3 · 三类信号 -->
+        <text x="164" y="204" class="t-idx">L3</text>
+        <text x="196" y="204" class="t-head">基础数据：三类信号，三个问题</text>
+        <text x="1036" y="204" class="t-soft" text-anchor="end">三种信号，共用一份上下文</text>
+
+        <rect x="164" y="228" width="272" height="96" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="180" y="248" class="t-tag">TRACE</text>
+        <text x="180" y="272" class="t-name">调用链</text>
+        <text x="180" y="296" class="t-body">这次请求，依次走了哪些步骤？</text>
+        <text x="180" y="316" class="t-mono-soft">trace_id · parent_id</text>
+
+        <rect x="464" y="228" width="272" height="96" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="480" y="248" class="t-tag">METRICS</text>
+        <text x="480" y="272" class="t-name">指标</text>
+        <text x="480" y="296" class="t-body">整体慢不慢、错不错、贵不贵？</text>
+        <text x="480" y="316" class="t-mono-soft">p95 · error_rate · cost</text>
+
+        <rect x="764" y="228" width="272" height="96" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="780" y="248" class="t-tag">LOGS</text>
+        <text x="780" y="272" class="t-name">日志</text>
+        <text x="780" y="296" class="t-body">出事那一刻，系统说了什么？</text>
+        <text x="780" y="316" class="t-mono-soft">ts · level · message</text>
+
+        <!-- L2 · Trace 与 Span -->
+        <text x="164" y="372" class="t-idx">L2</text>
+        <text x="196" y="372" class="t-head">Trace 与 Span：一次执行是一棵树</text>
+        <text x="1036" y="372" class="t-soft" text-anchor="end">父子关系决定因果，而不是时间</text>
+
+        <rect x="164" y="396" width="420" height="176" fill="none" stroke="var(--rule)" stroke-width="1"/>
+        <line x1="172" y1="444" x2="576" y2="444" stroke="var(--rule)" stroke-width="0.8"/>
+        <line x1="172" y1="484" x2="576" y2="484" stroke="var(--rule)" stroke-width="0.8"/>
+        <line x1="172" y1="524" x2="576" y2="524" stroke="var(--rule)" stroke-width="0.8"/>
+
+        <text x="180" y="428" class="t-tag-a">TRACE</text>
+        <text x="236" y="428" class="t-mono">trace_id 4bf9c21e</text>
+        <text x="568" y="428" class="t-mono-soft" text-anchor="end">1.84 s</text>
+
+        <text x="196" y="468" class="t-tag">AGENT</text>
+        <text x="252" y="468" class="t-mono">span_id 8a2f · parent —</text>
+        <text x="568" y="468" class="t-mono-soft" text-anchor="end">1.84 s</text>
+
+        <text x="216" y="508" class="t-tag">LLM</text>
+        <text x="272" y="508" class="t-mono">span_id 3d71 · parent 8a2f</text>
+        <text x="568" y="508" class="t-mono-soft" text-anchor="end">1.10 s</text>
+
+        <text x="216" y="548" class="t-tag">TOOL</text>
+        <text x="272" y="548" class="t-mono">span_id 9c04 · parent 8a2f</text>
+        <text x="568" y="548" class="t-mono-soft" text-anchor="end">0.62 s</text>
+
+        <rect x="608" y="396" width="200" height="128" fill="none" stroke="var(--rule)" stroke-width="1"/>
+        <text x="624" y="416" class="t-tag">LLM CALL</text>
+        <text x="624" y="436" class="t-name">模型调用 span</text>
+        <text x="624" y="456" class="t-mono-soft">model</text>
+        <text x="792" y="456" class="t-mono" text-anchor="end">gpt-4o</text>
+        <text x="624" y="476" class="t-mono-soft">prompt_tokens</text>
+        <text x="792" y="476" class="t-mono" text-anchor="end">1,204</text>
+        <text x="624" y="496" class="t-mono-soft">ttft</text>
+        <text x="792" y="496" class="t-mono" text-anchor="end">420 ms</text>
+        <text x="624" y="516" class="t-mono-soft">finish_reason</text>
+        <text x="792" y="516" class="t-mono" text-anchor="end">stop</text>
+
+        <rect x="836" y="396" width="200" height="128" fill="none" stroke="var(--rule)" stroke-width="1"/>
+        <text x="852" y="416" class="t-tag">TOOL CALL</text>
+        <text x="852" y="436" class="t-name">工具执行 span</text>
+        <text x="852" y="456" class="t-mono-soft">tool.name</text>
+        <text x="1020" y="456" class="t-mono" text-anchor="end">web_search</text>
+        <text x="852" y="476" class="t-mono-soft">arguments</text>
+        <text x="1020" y="476" class="t-mono" text-anchor="end">{q, top_k}</text>
+        <text x="852" y="496" class="t-mono-soft">status</text>
+        <text x="1020" y="496" class="t-mono" text-anchor="end">200 OK</text>
+        <text x="852" y="516" class="t-mono-soft">result</text>
+        <text x="1020" y="516" class="t-mono" text-anchor="end">3.2 KB</text>
+
+        <rect x="608" y="536" width="428" height="36" fill="none" stroke="var(--rule)" stroke-width="1"/>
+        <text x="624" y="556" class="t-soft">公共字段</text>
+        <text x="688" y="556" class="t-mono">trace_id · span_id · parent_span_id · start/end · status</text>
+
+        <!-- L1 · 采集链路 -->
+        <text x="164" y="620" class="t-idx">L1</text>
+        <text x="196" y="620" class="t-head">采集链路：插装 → 处理 → 存储 → 查询</text>
+        <text x="1036" y="620" class="t-mono-soft" text-anchor="end">otlp · batch · tail-based</text>
+
+        <rect x="164" y="640" width="200" height="128" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="180" y="664" class="t-tag">01</text>
+        <text x="180" y="692" class="t-name">采集</text>
+        <text x="180" y="716" class="t-body">自动插装</text>
+        <text x="348" y="716" class="t-tag" text-anchor="end">AUTO</text>
+        <text x="180" y="736" class="t-body">手动埋点</text>
+        <text x="348" y="736" class="t-tag" text-anchor="end">MANUAL</text>
+        <text x="180" y="756" class="t-body">批量上报</text>
+        <text x="348" y="756" class="t-tag" text-anchor="end">BATCH</text>
+
+        <rect x="388" y="640" width="200" height="128" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="404" y="664" class="t-tag">02</text>
+        <text x="404" y="692" class="t-name">处理</text>
+        <text x="404" y="716" class="t-body">过滤</text>
+        <text x="572" y="716" class="t-tag" text-anchor="end">FILTER</text>
+        <text x="404" y="736" class="t-body">清洗脱敏</text>
+        <text x="572" y="736" class="t-tag" text-anchor="end">REDACT</text>
+        <text x="404" y="756" class="t-body">采样</text>
+        <text x="572" y="756" class="t-tag" text-anchor="end">SAMPLE</text>
+
+        <rect x="612" y="640" width="200" height="128" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="628" y="664" class="t-tag">03</text>
+        <text x="628" y="692" class="t-name">存储</text>
+        <text x="628" y="716" class="t-body">链路存储</text>
+        <text x="796" y="716" class="t-tag" text-anchor="end">TRACE</text>
+        <text x="628" y="736" class="t-body">指标存储</text>
+        <text x="796" y="736" class="t-tag" text-anchor="end">METRICS</text>
+        <text x="628" y="756" class="t-body">日志存储</text>
+        <text x="796" y="756" class="t-tag" text-anchor="end">LOGS</text>
+
+        <rect x="836" y="640" width="200" height="128" fill="var(--surface)" stroke="var(--rule)" stroke-width="1"/>
+        <text x="852" y="664" class="t-tag">04</text>
+        <text x="852" y="692" class="t-name">查询</text>
+        <text x="852" y="716" class="t-body">统一查询</text>
+        <text x="1020" y="716" class="t-tag" text-anchor="end">QUERY</text>
+        <text x="852" y="736" class="t-body">看板</text>
+        <text x="1020" y="736" class="t-tag" text-anchor="end">DASH</text>
+        <text x="852" y="756" class="t-body">告警</text>
+        <text x="1020" y="756" class="t-tag" text-anchor="end">ALERT</text>
+
+        <path d="M371 699 L376 704 L371 709" fill="none" stroke="var(--soft)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M595 699 L600 704 L595 709" fill="none" stroke="var(--soft)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M819 699 L824 704 L819 709" fill="none" stroke="var(--soft)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- 平台备注 -->
+        <line x1="140" y1="828" x2="1060" y2="828" stroke="var(--rule)" stroke-width="1"/>
+        <text x="140" y="852" class="t-tag">NOTE</text>
+        <text x="188" y="852" class="t-body">平台备注：采集统一走 OpenTelemetry，存储按信号选型（Tempo / Prometheus / Loki），查询层收在一处。</text>
+      </svg>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <p class="eyebrow">核心判断</p>
+        <div class="card-header"><span class="card-dot coral"></span><h3>Trace 是主干</h3></div>
+        <p>指标说「慢了」，日志说「报错了」，只有 trace 能指出这两件事发生在同一棵调用树的哪个节点。没有 parent_span_id，三类数据只能靠时间戳勉强对齐。</p>
+      </div>
+      <div class="card">
+        <p class="eyebrow">读图顺序</p>
+        <div class="card-header"><span class="card-dot muted"></span><h3>自上而下 = 从为什么到怎么做</h3></div>
+        <ul>
+          <li>L4 目的：先定下要回答的问题</li>
+          <li>L3 信号：三类数据各答一个</li>
+          <li>L2 结构：trace 与 span 是一棵树</li>
+          <li>L1 管道：插装到查询的全程</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="eyebrow">落地提醒</p>
+        <div class="card-header"><span class="card-dot ink"></span><h3>两个最常见的坑</h3></div>
+        <ul>
+          <li>只采样成功链路，出事时没有样本</li>
+          <li>span 属性写进用户原文，日志成了 PII 仓库</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer">
+      <span>agent observability · layer stack</span>
+      <span>四层结构 · 静态图</span>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,6 @@
+packages:
+  - '.'
+
+patchedDependencies:
+  '@feishux/api@0.3.3': patches/@feishux__api@0.3.3.patch
+  '@feishux/doc-to-md@0.3.3': patches/@feishux__doc-to-md@0.3.3.patch

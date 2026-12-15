@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字节 Agent 开发一面 · 复习卡片</title>
+<style>
+:root{
+  --paper:#f4f1e9;
+  --card:#fffdf7;
+  --ink:#16171a;
+  --ink-2:#575b62;
+  --ink-3:#8e9299;
+  --line:#e3ddd0;
+  --accent:#b4411c;
+  --accent-soft:#f2e0d6;
+  --good:#2c6b4f;
+  --serif:"Source Han Serif SC","Songti SC","Noto Serif CJK SC",ui-serif,Georgia,"Times New Roman",serif;
+  --sans:ui-sans-serif,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{
+  font-family:var(--sans);
+  color:var(--ink);
+  background:
+    radial-gradient(circle at 1px 1px, rgba(22,23,26,.07) 1px, transparent 0) 0 0 / 24px 24px,
+    var(--paper);
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+
+/* ---------- header ---------- */
+.top{
+  position:sticky;
+  top:0;
+  z-index:20;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  background:linear-gradient(rgba(244,241,233,.94) 72%, rgba(244,241,233,.72));
+  border-bottom:1px solid var(--line);
+}
+.top-in{
+  max-width:900px;
+  margin:0 auto;
+  padding:16px clamp(16px,4vw,30px) 12px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.kicker{
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:6px;
+}
+h1{
+  margin:0;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(24px,3.6vw,34px);
+  letter-spacing:.02em;
+  line-height:1.1;
+}
+.meta{
+  font-family:var(--mono);
+  font-size:11.5px;
+  color:var(--ink-3);
+  letter-spacing:.04em;
+  white-space:nowrap;
+  padding-bottom:4px;
+}
+.meta b{color:var(--ink);font-size:14px}
+
+.search-in{max-width:900px;margin:0 auto;padding:0 clamp(16px,4vw,30px) 14px}
+.search{position:relative}
+.search svg{
+  position:absolute;
+  left:14px;top:50%;
+  transform:translateY(-50%);
+  width:16px;height:16px;
+  stroke:var(--ink-3);
+}
+.search input{
+  width:100%;
+  font:inherit;
+  font-size:14px;
+  color:var(--ink);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 44px 11px 40px;
+  outline:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.search input::placeholder{color:var(--ink-3)}
+.search input:focus{
+  border-color:var(--ink);
+  box-shadow:0 0 0 3px rgba(22,23,26,.08);
+}
+.search kbd{
+  position:absolute;
+  right:10px;top:50%;
+  transform:translateY(-50%);
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--ink-3);
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:2px 6px;
+  background:var(--paper);
+}
+
+/* ---------- body ---------- */
+.wrap{max-width:900px;margin:0 auto;padding:18px clamp(16px,4vw,30px) 56px}
+
+.filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.chip{
+  font:inherit;
+  font-size:12.5px;
+  color:var(--ink-2);
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 11px;
+  cursor:pointer;
+  transition:all .18s ease;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.chip span{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.chip:hover{border-color:#c9c1b0;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.on span{color:rgba(255,253,247,.55)}
+
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 16px;flex-wrap:wrap}
+.toggles{display:flex;gap:7px}
+.toggle{
+  font:inherit;
+  font-size:12px;
+  color:var(--ink-3);
+  background:transparent;
+  border:1px dashed var(--line);
+  border-radius:7px;
+  padding:5px 10px;
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.toggle:hover{color:var(--ink);border-color:#c9c1b0}
+.toggle.on{color:var(--accent);border:1px solid var(--accent-soft);background:var(--accent-soft)}
+.legend{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+
+/* ---------- card ---------- */
+.stage{position:relative}
+.card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:4px 4px 14px 14px;
+  padding:clamp(22px,3.4vw,38px);
+  min-height:clamp(340px,46vh,440px);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 3px rgba(22,23,26,.04), 0 26px 50px -34px rgba(22,23,26,.45);
+  overflow:hidden;
+  cursor:pointer;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:3px;
+  background:linear-gradient(90deg, var(--accent), rgba(180,65,28,.18) 62%, transparent);
+}
+.card.enter{animation:rise .42s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  font-family:var(--mono);
+  font-size:10.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.card-top .cat{color:var(--accent)}
+.card-top .pos{color:var(--ink-3)}
+
+.q{
+  margin:20px 0 0;
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(19px,2.4vw,27px);
+  line-height:1.55;
+  letter-spacing:.01em;
+  text-wrap:pretty;
+}
+
+.ans{
+  display:grid;
+  grid-template-rows:0fr;
+  transition:grid-template-rows .4s cubic-bezier(.25,.8,.25,1), opacity .3s;
+  opacity:0;
+  margin-top:0;
+}
+.ans.open{grid-template-rows:1fr;opacity:1;margin-top:22px}
+.ans-in{overflow:hidden;min-height:0}
+.ans-label{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  margin-bottom:10px;
+}
+.ans-body{
+  border-left:2px solid var(--accent);
+  padding:2px 0 2px 14px;
+  font-size:14.5px;
+  line-height:1.95;
+  color:var(--ink-2);
+  text-wrap:pretty;
+}
+
+.card-foot{
+  margin-top:auto;
+  padding-top:22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.hint{font-size:12px;color:var(--ink-3)}
+.hint b{font-family:var(--mono);color:var(--ink-2);font-weight:500}
+.mark{
+  font:inherit;
+  font-size:12.5px;
+  padding:7px 13px;
+  border-radius:7px;
+  border:1px solid var(--line);
+  background:var(--paper);
+  color:var(--ink-2);
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.mark:hover{border-color:#c9c1b0;color:var(--ink)}
+.mark.on{background:rgba(44,107,79,.09);border-color:rgba(44,107,79,.3);color:var(--good)}
+
+/* ---------- controls ---------- */
+.controls{
+  display:grid;
+  grid-template-columns:1fr 1.5fr 1fr;
+  gap:10px;
+  margin-top:16px;
+}
+.btn{
+  font:inherit;
+  font-size:13.5px;
+  padding:12px 10px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  background:var(--card);
+  color:var(--ink-2);
+  cursor:pointer;
+  transition:all .18s ease;
+}
+.btn:hover{border-color:#c9c1b0;color:var(--ink);transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn.primary{
+  background:var(--ink);
+  border-color:var(--ink);
+  color:var(--paper);
+  font-weight:500;
+}
+.btn.primary:hover{background:#000;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- empty ---------- */
+.empty{
+  border:1px dashed var(--line);
+  border-radius:14px;
+  background:rgba(255,253,247,.6);
+  padding:clamp(36px,8vw,72px) 24px;
+  text-align:center;
+}
+.empty h3{margin:0 0 8px;font-family:var(--serif);font-size:20px;font-weight:600}
+.empty p{margin:0 0 18px;font-size:13.5px;color:var(--ink-3)}
+.empty button{
+  font:inherit;font-size:13px;padding:9px 16px;border-radius:8px;
+  border:1px solid var(--line);background:var(--card);color:var(--ink-2);cursor:pointer;
+}
+.empty button:hover{border-color:#c9c1b0;color:var(--ink)}
+
+@media (max-width:520px){
+  .controls{grid-template-columns:1fr 1fr 1fr}
+  .controls .btn{font-size:12.5px;padding:11px 6px}
+  .card{min-height:auto;padding:24px 20px 22px}
+  .legend{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <div class="kicker">2026.10 · ByteDance Agent Interview</div>
+      <h1>一面复习卡片</h1>
+    </div>
+    <div class="meta"><b id="masteredCount">0</b> / <span id="totalCount">0</span> 已掌握</div>
+  </div>
+  <div class="search-in">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path>
+      </svg>
+      <input id="q" type="search" placeholder="搜索考点或关键词，如「滑动窗口」「幂等」「B+ 树」" autocomplete="off" spellcheck="false" aria-label="搜索卡片">
+      <kbd>/</kbd>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="filters" class="filters"></div>
+
+  <div class="toolbar">
+    <div class="toggles">
+      <button class="toggle" id="shuffleBtn" title="打乱卡片顺序">乱序</button>
+      <button class="toggle" id="todoBtn" title="只显示尚未掌握的卡片">只看未掌握</button>
+    </div>
+    <div class="legend">← → 切换 · 空格 揭晓</div>
+  </div>
+
+  <section class="stage">
+    <div class="card" id="card">
+      <div class="card-top">
+        <span class="cat" id="cat"></span>
+        <span class="pos" id="pos"></span>
+      </div>
+      <h2 class="q" id="question"></h2>
+      <div class="ans" id="answerZone">
+        <div class="ans-in">
+          <div class="ans-label">参考回答</div>
+          <div class="ans-body" id="answer"></div>
+        </div>
+      </div>
+      <div class="card-foot">
+        <span class="hint" id="hint">点击卡片或按 <b>空格</b> 揭晓答案</span>
+        <button class="mark" id="mark" type="button">标记已掌握</button>
+      </div>
+    </div>
+
+    <div class="empty" id="empty" hidden>
+      <h3>没有匹配的卡片</h3>
+      <p id="emptyTip">换个关键词，或清除筛选条件。</p>
+      <button id="resetBtn" type="button">清除全部筛选</button>
+    </div>
+  </section>
+
+  <div class="controls">
+    <button class="btn" id="prevBtn" type="button">← 上一张</button>
+    <button class="btn primary" id="flipBtn" type="button">揭晓答案</button>
+    <button class="btn" id="nextBtn" type="button">下一张 →</button>
+  </div>
+</main>
+
+<script>
+const CARDS = [
+  { c:"会话记忆", t:"滑动窗口 摘要 上下文", q:"企业 AI 项目中，会话记忆的行业通行做法是什么？",
+    a:"系统指令 + 历史摘要（旧内容压缩后的结果）+ 近期原文（滑动窗口）。上下文触顶后压缩一次、释放空间，之后继续追加、再次触顶再压缩，循环往复。滑窗与摘要不是二选一，而是按业务场景调整两者的配比。" },
+  { c:"会话记忆", t:"压缩 阈值 预留空间", q:"为什么不能等上下文塞满才触发压缩？",
+    a:"压缩本身要写提示词（例如「把前 N 轮对话压缩成摘要」），提示词同样占上下文。必须预留空间（约 10%）提前触发，否则压缩时已经没有可用空间，会出现“压缩压不动”的窘境。" },
+  { c:"会话记忆", t:"token 计量 轮次", q:"滑动窗口该用什么计量单位？",
+    a:"token，而不是轮次。每轮对话长短差异极大，按轮次保留一定不准；通常表述为“保留最近 N 千 token 的原文窗口”。" },
+  { c:"会话记忆", t:"切断点 语义断裂 工具调用", q:"压缩时为什么不能粗暴切断？该怎么切？",
+    a:"边界处上一轮可能是工具调用的意图、下一轮是执行结果，硬切会让语义断裂。要把切断点对齐到完整的「调用—结果」对，再对更早的部分做压缩。" },
+  { c:"会话记忆", t:"hard line 长期记忆 召回", q:"什么是 hard line，为什么必须单独处理？",
+    a:"硬性规则与关键约束（安全限制、用户身份、不可遗忘的设定）。这类信息一旦被摘要就可能丢失，做法是先抽取进长期记忆，需要时再召回，不参与压缩。" },
+  { c:"会话记忆", t:"DeepSeek Harness 公式 预算", q:"DeepSeek Harness 的窗口预算公式？",
+    a:"窗口预算 = floor((上下文总容量 − 预留空间) × 16%)，预留空间约 10%，用于压缩时额外输入的提示词等开销。该比例是大量实验后权衡出的值，具体以官方实现为准。" },
+  { c:"会话记忆", t:"选型 评测 初值", q:"滑动窗口到底留多大，怎么定？",
+    a:"两步。先按可用预算与业务场景估初值：容量、历史输入、摘要、固定规则、工具定义各占多少；再用数据集回放评测——多轮指代、意图识别、用户纠错是否被遗漏，表现好则采用，否则调整。选型最终都要落脚到评测。" },
+  { c:"会话记忆", t:"客服 短问答 小预算", q:"哪些场景窗口应该留小？",
+    a:"客服式短问答：问完即结束，后续问题不依赖很早之前的问答，只依赖最近几轮，可以给小预算。" },
+  { c:"会话记忆", t:"编程 长窗口 全量压缩", q:"哪些场景窗口要留大，或者可以全量压缩？",
+    a:"强连续任务（编程、长链路排障）强依赖前序排查结果——长原文窗口更有效。订单类业务已在外部存了订单号、用户信息，可全量压缩 + 长期记忆召回，极端情况下甚至不必留窗口。" },
+  { c:"会话记忆", t:"分层摘要 熔断 兜底", q:"生产级记忆模块还要处理哪些细节？",
+    a:"token 计量、压缩阈值、切断点对齐、hard line 抽取、渐进式分层摘要、工具输出超长与压缩失败时的熔断兜底。把这些串起来才是一个生产级记忆压缩模块。" },
+
+  { c:"幂等与并发", t:"幂等 定义", q:"幂等性的定义是什么？",
+    a:"同一操作执行一次或多次，结果一致：失败可以继续重试；已经成功就不再重复执行，而是直接返回既有结果。" },
+  { c:"幂等与并发", t:"唯一 ID 落库 重试", q:"如何实现任务更新的幂等？",
+    a:"每个任务分配唯一 ID（相当于任务的身份证）；执行后落库记录失败原因与状态，或记录成功结果。同一 ID 再次请求时先查库：历史失败则继续重试，历史成功则直接返回上次结果。" },
+  { c:"幂等与并发", t:"乐观锁 版本校验", q:"乐观锁怎么做？",
+    a:"允许并发读取与处理，提交前校验状态或版本号；若与读取时不一致，说明中途被他人改动，本次提交会造成状态不一致，于是重新读取最新状态再操作。" },
+  { c:"幂等与并发", t:"悲观锁 独占 排队", q:"悲观锁怎么做？",
+    a:"处理期间独占文档，其他请求排队等待，只有当前处理完成后才放行下一个。冲突概率高时稳定性更好，但吞吐较低。" },
+  { c:"幂等与并发", t:"取舍 冲突概率 吞吐", q:"乐观锁与悲观锁如何取舍？",
+    a:"冲突概率低、看重吞吐 → 乐观锁（需要重试逻辑）；冲突多、看重稳定性 → 悲观锁。目标都是避免并发写导致的任务相互覆盖与状态不一致。" },
+
+  { c:"Agent 框架", t:"DeepSeek Harness 插件 日志", q:"DeepSeek Harness 的两个核心特征？",
+    a:"① Everything is a plugin：一切能力都是插件，通过 Cordis + profile + 配置组合装配；② 日志是唯一可靠的事实来源，append-only，压缩上下文也不改写日志，会话重建与工具调用结果都从日志中抽取。" },
+  { c:"Agent 框架", t:"日志 事实来源 可回放", q:"为什么「日志即事实来源」很重要？",
+    a:"模型可见的内容必须能从会话日志重建；压缩只改变送给模型的那部分内容，不修改历史记录，因此会话可回放、可审计、可恢复，压缩与日志互不干扰。" },
+  { c:"Agent 框架", t:"Pi Agent 极简 内核", q:"Pi Agent 的定位与特点？",
+    a:"极简内核：只内置约 4 个工具，把最核心的能力做到极致，以“小内核 + 扩展”的方式让使用者自行生长能力。" },
+  { c:"Agent 框架", t:"对比 四个角度", q:"两个框架的区别从哪几个角度作答？",
+    a:"① 架构与扩展方式 ② 接入方式 ③ 会话组织方式（日志系统） ④ 产品定位形态。先说框架，再用四个角度对齐比较，回答自然有结构。" },
+
+  { c:"Claude Code", t:"四层压缩 渐进", q:"Claude Code 的四层压缩分别是什么？",
+    a:"① 轻量裁剪：替换或移除不再使用的工具与内容；② 微压缩：处理时间间隔相关的内容，与 prompt cache 命中相关；③ 局部折叠：局部内容替换为摘要；④ 全量兜底：上下文逼近上限时的强压缩。由轻到重，信息损失递增。" },
+  { c:"Claude Code", t:"prompt cache 时间间隔", q:"微压缩为什么和 prompt cache 相关？",
+    a:"连续提问时，前面的公共前缀可以命中提示词缓存，成本较低；隔较长时间再问，前缀缓存已失效，这部分内容就需要微压缩处理。" },
+  { c:"Claude Code", t:"session memory 免等待", q:"为什么优先使用 session memory 而不是直接全量压缩？",
+    a:"对话过程中已经持续组织摘要，可直接替换进上下文，用户无需停下来等待全量压缩；只有替换失败或不适用时，才走全量压缩，并有熔断机制保护。" },
+
+  { c:"Computer Use", t:"截图理解 坐标映射 动作空间", q:"Computer Use 的实现要点？",
+    a:"截图理解 → 元素定位 → 动作空间（点击、输入、滚动、快捷键）→ 坐标映射与执行 → 结果校验与安全边界。按专题笔记展开细节。" },
+
+  { c:"AI Coding", t:"AGENTS.md rewind 索引", q:"常用的 AI Coding 技巧有哪些？",
+    a:"及时维护 AGENTS.md（按所用模型分别组织）、定期维护长期记忆、方向跑偏时用 rewind 回退避免错误信息一路带着走、按场景改造索引（Claude Code 默认 agentic grep，通用但可优化为更快更省 token）。" },
+  { c:"AI Coding", t:"SDD 定义 代码即文档", q:"什么是 SDD？",
+    a:"Spec-Driven Development，规格驱动开发：以规格文档驱动开发流程。AI 依据文档与提示词写代码，因此“代码即文档、文档即代码”，已有企业在 AI 岗招聘要求中明确写出 SDD 实践。" },
+  { c:"AI Coding", t:"好处 交接 可回溯", q:"SDD 的三个好处？",
+    a:"① 人机同频：人和 AI 都清楚当前做到哪一步、下一步是什么，决策可回溯，对话中断后换个模型也能续做；② 团队交接性：同事拿到的不只是代码，还有完整 spec；③ 规范本身即可交付的工程资产，甚至可以「删代码、上文档」。" },
+  { c:"AI Coding", t:"目录 proposal design adr", q:"SDD 的目录应该怎么组织？",
+    a:"spec/ 下放 proposal（需求提案）、design（架构设计）、tasks（当前任务与进度）、contracts（API 契约）、adr（架构选型决策记录）、tests（测试）；再加 AGENTS.md 作为检索方案与 Agent 入口说明。" },
+  { c:"AI Coding", t:"一致性 冲突 hook CI", q:"文档多时最大的痛点与自动化方案？",
+    a:"最大痛点是文档之间不一致与冲突。做法是用 Claude Code 的 hook 机制，每次修改文档就自动触发一致性检测，进一步接入 CI/CD，做成流水线门禁。" },
+  { c:"AI Coding", t:"团队推行 工具 规模", q:"团队推行 SDD 可以展开讨论什么？",
+    a:"如何统一规范与落地、文档如何随代码一起提交、不同规模选不同工具（如 OpenSpec、Spec Kit）、以及一致性校验的自动化闭环。" },
+
+  { c:"后端八股", t:"MySQL B+树 索引", q:"MySQL 索引用什么数据结构，为什么不用别的？",
+    a:"B+ 树。磁盘 IO 次数少、树高低、范围查询友好、叶子节点链表支持顺序扫描、非叶子节点只存键以提高扇出。" },
+  { c:"后端八股", t:"数据库 类型 区别", q:"常见数据库有哪些类型，区别是什么？",
+    a:"关系型（事务强、schema 严格）、文档型（结构灵活）、KV（极致读写）、列存（分析聚合）、搜索引擎（全文检索）。区别集中在事务能力、schema 灵活性、查询模式与扩展方式。" },
+
+  { c:"面试概览", t:"配比 形式 手撕代码", q:"这次字节一面考了什么，形式如何？",
+    a:"约 80% 考察 Agent Harness、20% 传统后端八股；Harness 部分不直接问八股，而是以技术探讨与观点碰撞为主；收尾仍有手撕代码环节，校招社招均保留。" }
+];
+
+const LS_KEY = "bdAgentCards.mastered.v1";
+const RANK = CARDS.map(() => Math.random());
+
+const cats = [];
+CARDS.forEach(card => { if (!cats.includes(card.c)) cats.push(card.c); });
+
+let state = { query:"", cat:"全部", shuffle:false, todo:false, pos:0, revealed:false };
+let current = -1;
+let mastered = loadMastered();
+
+const el = {
+  q: document.getElementById("q"),
+  filters: document.getElementById("filters"),
+  shuffleBtn: document.getElementById("shuffleBtn"),
+  todoBtn: document.getElementById("todoBtn"),
+  card: document.getElementById("card"),
+  empty: document.getElementById("empty"),
+  emptyTip: document.getElementById("emptyTip"),
+  resetBtn: document.getElementById("resetBtn"),
+  cat: document.getElementById("cat"),
+  pos: document.getElementById("pos"),
+  question: document.getElementById("question"),
+  answerZone: document.getElementById("answerZone"),
+  answer: document.getElementById("answer"),
+  hint: document.getElementById("hint"),
+  mark: document.getElementById("mark"),
+  prevBtn: document.getElementById("prevBtn"),
+  flipBtn: document.getElementById("flipBtn"),
+  nextBtn: document.getElementById("nextBtn"),
+  masteredCount: document.getElementById("masteredCount"),
+  totalCount: document.getElementById("totalCount")
+};
+
+function loadMastered(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || "[]");
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch {
+    return new Set();
+  }
+}
+function saveMastered(){
+  try { localStorage.setItem(LS_KEY, JSON.stringify([...mastered])); } catch { /* 存储不可用时静默降级 */ }
+}
+
+function buildFilters(){
+  const all = document.createElement("button");
+  all.className = "chip";
+  all.dataset.cat = "全部";
+  all.innerHTML = '全部 <span>' + CARDS.length + '</span>';
+  el.filters.appendChild(all);
+
+  cats.forEach(name => {
+    const btn = document.createElement("button");
+    btn.className = "chip";
+    btn.dataset.cat = name;
+    btn.innerHTML = name + ' <span>' + CARDS.filter(c => c.c === name).length + '</span>';
+    el.filters.appendChild(btn);
+  });
+
+  el.filters.addEventListener("click", event => {
+    const chip = event.target.closest(".chip");
+    if (!chip) return;
+    state.cat = chip.dataset.cat;
+    state.pos = 0;
+    syncChips();
+    render();
+  });
+  syncChips();
+}
+
+function syncChips(){
+  [...el.filters.children].forEach(chip => {
+    chip.classList.toggle("on", chip.dataset.cat === state.cat);
+  });
+  el.shuffleBtn.classList.toggle("on", state.shuffle);
+  el.todoBtn.classList.toggle("on", state.todo);
+}
+
+function listCards(){
+  const needle = state.query.trim().toLowerCase();
+  const list = [];
+  CARDS.forEach((card, idx) => {
+    if (state.cat !== "全部" && card.c !== state.cat) return;
+    if (state.todo && mastered.has(String(idx))) return;
+    if (needle && !(card.q + " " + card.a + " " + card.c + " " + card.t).toLowerCase().includes(needle)) return;
+    list.push(idx);
+  });
+  if (state.shuffle) list.sort((a, b) => RANK[a] - RANK[b]);
+  return list;
+}
+
+function render(){
+  const list = listCards();
+
+  if (!list.length){
+    el.card.hidden = true;
+    el.empty.hidden = false;
+    el.prevBtn.disabled = el.nextBtn.disabled = el.flipBtn.disabled = true;
+    el.emptyTip.textContent = (state.todo && !state.query && state.cat === "全部")
+      ? "全部卡片都标记为已掌握了，可以关闭「只看未掌握」。"
+      : "换个关键词，或清除筛选条件。";
+    current = -1;
+    return;
+  }
+
+  el.card.hidden = false;
+  el.empty.hidden = true;
+  el.prevBtn.disabled = el.nextBtn.disabled = el.flipBtn.disabled = false;
+
+  state.pos = Math.min(Math.max(state.pos, 0), list.length - 1);
+  const idx = list[state.pos];
+  const card = CARDS[idx];
+  current = idx;
+
+  el.cat.textContent = card.c;
+  el.pos.textContent = String(state.pos + 1).padStart(2, "0") + " / " + list.length;
+  el.question.textContent = card.q;
+  el.answer.textContent = card.a;
+
+  state.revealed = false;
+  syncReveal();
+  syncMark();
+
+  el.card.classList.remove("enter");
+  void el.card.offsetWidth;
+  el.card.classList.add("enter");
+}
+
+function syncReveal(){
+  el.answerZone.classList.toggle("open", state.revealed);
+  el.flipBtn.textContent = state.revealed ? "收起答案" : "揭晓答案";
+  el.hint.innerHTML = state.revealed
+    ? "再按 <b>空格</b> 收起 · <b>← →</b> 切换卡片"
+    : "点击卡片或按 <b>空格</b> 揭晓答案";
+}
+
+function syncMark(){
+  const on = current >= 0 && mastered.has(String(current));
+  el.mark.classList.toggle("on", on);
+  el.mark.textContent = on ? "已掌握 · 点击取消" : "标记已掌握";
+}
+
+function toggleReveal(){
+  if (current < 0) return;
+  state.revealed = !state.revealed;
+  syncReveal();
+}
+
+function move(step){
+  const list = listCards();
+  if (!list.length) return;
+  state.pos = (state.pos + step + list.length) % list.length;
+  render();
+}
+
+function updateCount(){
+  el.masteredCount.textContent = mastered.size;
+}
+
+el.totalCount.textContent = CARDS.length;
+el.filters && buildFilters();
+updateCount();
+render();
+
+el.q.addEventListener("input", () => { state.query = el.q.value; state.pos = 0; render(); });
+
+el.flipBtn.addEventListener("click", toggleReveal);
+el.prevBtn.addEventListener("click", () => move(-1));
+el.nextBtn.addEventListener("click", () => move(1));
+
+el.card.addEventListener("click", event => {
+  if (event.target.closest("button")) return;
+  toggleReveal();
+});
+
+el.mark.addEventListener("click", () => {
+  if (current < 0) return;
+  const key = String(current);
+  if (mastered.has(key)) mastered.delete(key);
+  else mastered.add(key);
+  saveMastered();
+  updateCount();
+  if (state.todo){
+    render();
+  } else {
+    syncMark();
+  }
+});
+
+el.shuffleBtn.addEventListener("click", () => {
+  state.shuffle = !state.shuffle;
+  state.pos = 0;
+  syncChips();
+  render();
+});
+
+el.todoBtn.addEventListener("click", () => {
+  state.todo = !state.todo;
+  state.pos = 0;
+  syncChips();
+  render();
+});
+
+el.resetBtn.addEventListener("click", () => {
+  state.query = "";
+  state.cat = "全部";
+  state.todo = false;
+  state.pos = 0;
+  el.q.value = "";
+  syncChips();
+  render();
+});
+
+document.addEventListener("keydown", event => {
+  const typing = document.activeElement === el.q;
+
+  if (typing){
+    if (event.key === "Escape"){
+      el.q.value = "";
+      state.query = "";
+      state.pos = 0;
+      el.q.blur();
+      render();
+    }
+    return;
+  }
+
+  if (event.key === "/" || (event.key === "k" && (event.metaKey || event.ctrlKey))){
+    event.preventDefault();
+    el.q.focus();
+    return;
+  }
+  if (event.key === "ArrowRight"){ event.preventDefault(); move(1); return; }
+  if (event.key === "ArrowLeft"){ event.preventDefault(); move(-1); return; }
+  if (event.key === " " || event.key === "Enter"){ event.preventDefault(); toggleReveal(); }
+});
+</script>
+</body>
+</html>

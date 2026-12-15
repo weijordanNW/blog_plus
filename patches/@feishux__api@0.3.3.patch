@@ -1,0 +1,13 @@
+diff --git a/dist/api.js b/dist/api.js
+index dee038c2b5e10f4eb42640017e4701c0d2c87efe..a2b7dc155abbe29ae42ade3965eccc32bde0b3b2 100644
+--- a/dist/api.js
++++ b/dist/api.js
+@@ -224,7 +224,7 @@ class FeiShuClient {
+                 });
+                 result.push(...res.items);
+                 if (res.has_more) {
+-                    yield getData(parent_node_token, res.page_token, result);
++                    yield getData(nodeToken, res.page_token, result);
+                 }
+                 for (const item of result) {
+                     if (item.has_child) {

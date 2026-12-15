@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 开发学习路线 · 从会用工具到能判断架构好坏</title>
+<style>
+  :root{
+    --bg:#f6f7f9;
+    --paper:#ffffff;
+    --ink:#0c1118;
+    --ink-2:#39434f;
+    --ink-3:#6d7887;
+    --ink-4:#98a1ad;
+    --line:#e5e8ee;
+    --line-2:#eef0f4;
+    --accent:#2f6df6;
+    --accent-2:#7c5cff;
+    --accent-soft:#eef3ff;
+    --teal:#0f9a8a;
+    --teal-soft:#e6f7f4;
+    --amber:#b8730a;
+    --amber-soft:#fdf3e3;
+    --r-lg:22px;
+    --r-md:16px;
+    --r-sm:10px;
+    --shadow:0 1px 2px rgba(12,17,24,.04), 0 8px 24px -12px rgba(12,17,24,.14);
+    --shadow-hover:0 2px 4px rgba(12,17,24,.05), 0 18px 40px -20px rgba(12,17,24,.28);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15.5px;
+    line-height:1.78;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:#d7e4ff;}
+
+  /* ---------- 顶部进度条 ---------- */
+  #progress{
+    position:fixed;top:0;left:0;height:2px;width:0;
+    background:linear-gradient(90deg,var(--accent),var(--accent-2));
+    z-index:100;transition:width .1s linear;
+  }
+
+  /* ---------- 布局 ---------- */
+  .layout{
+    max-width:1240px;margin:0 auto;padding:0 32px;
+    display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;
+    align-items:start;
+  }
+  main{padding:44px 0 96px;min-width:0;}
+
+  /* ---------- 侧边目录 ---------- */
+  .toc{
+    position:sticky;top:0;align-self:start;
+    padding:48px 0 40px;
+    font-size:13px;
+  }
+  .toc-title{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-4);font-weight:600;margin-bottom:16px;
+  }
+  .toc ol{list-style:none;}
+  .toc li{margin-bottom:2px;}
+  .toc a{
+    display:block;padding:6px 12px;border-radius:8px;
+    color:var(--ink-3);text-decoration:none;
+    border-left:2px solid transparent;
+    transition:all .18s ease;
+  }
+  .toc a:hover{color:var(--ink);background:#eceff4;}
+  .toc a.active{
+    color:var(--accent);background:var(--accent-soft);
+    border-left-color:var(--accent);font-weight:600;
+  }
+
+  /* ---------- 通用块 ---------- */
+  section{margin-bottom:64px;scroll-margin-top:28px;}
+  .sec-head{margin-bottom:26px;}
+  .sec-kicker{
+    display:inline-flex;align-items:center;gap:7px;
+    font-size:11.5px;font-weight:700;letter-spacing:.1em;
+    color:var(--accent);text-transform:uppercase;margin-bottom:10px;
+  }
+  .sec-kicker::before{
+    content:"";width:14px;height:2px;border-radius:2px;background:var(--accent);
+  }
+  h2{
+    font-size:29px;line-height:1.34;letter-spacing:-.02em;font-weight:750;
+  }
+  .sec-desc{color:var(--ink-3);margin-top:10px;font-size:14.5px;max-width:62ch;}
+  h3{font-size:16.5px;font-weight:700;letter-spacing:-.01em;}
+
+  .card{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:24px 26px;
+    box-shadow:var(--shadow);
+    transition:box-shadow .22s ease, transform .22s ease, border-color .22s ease;
+  }
+  .card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+  .card h3{margin-bottom:8px;}
+  .card p{color:var(--ink-2);font-size:14.5px;}
+
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(880px 340px at 8% -12%,#e4edff 0%,rgba(228,237,255,0) 62%),
+      radial-gradient(720px 320px at 96% -6%,#f2ebff 0%,rgba(242,235,255,0) 58%),
+      var(--paper);
+    border:1px solid var(--line);border-radius:var(--r-lg);
+    padding:50px 46px 40px;
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(47,109,246,.09) 1px, transparent 1px);
+    background-size:22px 22px;
+    -webkit-mask-image:linear-gradient(160deg,rgba(0,0,0,.55),transparent 46%);
+    mask-image:linear-gradient(160deg,rgba(0,0,0,.55),transparent 46%);
+  }
+  .hero > *{position:relative;z-index:1;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    background:#fff;border:1px solid var(--line);
+    color:var(--ink-2);font-size:12.5px;font-weight:600;
+    padding:5px 13px;border-radius:100px;margin-bottom:22px;
+    box-shadow:0 1px 2px rgba(12,17,24,.04);
+  }
+  .eyebrow .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 0 3px rgba(47,109,246,.16);
+  }
+  h1{
+    font-size:46px;line-height:1.22;letter-spacing:-.035em;font-weight:800;
+    margin-bottom:20px;
+  }
+  h1 .hl{
+    background:linear-gradient(96deg,var(--accent) 8%,var(--accent-2) 82%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{
+    font-size:16px;color:var(--ink-2);max-width:60ch;line-height:1.85;
+  }
+  .lede strong{color:var(--ink);font-weight:650;}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:14px;
+    margin-top:34px;padding-top:30px;border-top:1px solid var(--line-2);
+  }
+  .stat{display:flex;flex-direction:column;gap:2px;}
+  .stat .num{
+    display:flex;align-items:baseline;gap:5px;
+    font-size:30px;font-weight:800;letter-spacing:-.03em;
+    color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1;
+  }
+  .stat .num span{font-size:14px;font-weight:600;color:var(--ink-3);letter-spacing:0;}
+  .stat em{
+    font-style:normal;font-size:13px;color:var(--ink-3);margin-top:6px;
+  }
+
+  /* ---------- 原则卡片 ---------- */
+  .principles .card{padding:22px 24px;}
+  .principles .card h3{display:flex;align-items:center;gap:9px;font-size:15.5px;}
+  .p-num{
+    flex:none;width:22px;height:22px;border-radius:6px;
+    display:grid;place-items:center;
+    background:var(--accent-soft);color:var(--accent);
+    font-size:11.5px;font-weight:800;
+  }
+  .principles .card:nth-child(2) .p-num{background:var(--teal-soft);color:var(--teal);}
+  .principles .card:nth-child(3) .p-num{background:var(--amber-soft);color:var(--amber);}
+
+  /* ---------- 阶段时间线 ---------- */
+  .timeline{position:relative;padding-left:6px;}
+  .timeline::before{
+    content:"";position:absolute;left:22px;top:14px;bottom:14px;width:1.5px;
+    background:linear-gradient(180deg,var(--accent) 0%,#c6d6fb 30%,var(--line) 92%);
+    border-radius:2px;
+  }
+  .stage{
+    position:relative;padding-left:64px;padding-bottom:18px;
+  }
+  .stage:last-child{padding-bottom:0;}
+  .stage-badge{
+    position:absolute;left:0;top:14px;
+    width:45px;height:45px;border-radius:13px;
+    display:grid;place-items:center;
+    background:#fff;border:1px solid var(--line);
+    box-shadow:0 2px 8px -2px rgba(12,17,24,.12);
+    font-size:14px;font-weight:800;letter-spacing:-.02em;
+    color:var(--accent);font-variant-numeric:tabular-nums;
+    z-index:1;
+  }
+  .stage-card{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:22px 26px;
+    box-shadow:var(--shadow);
+    transition:box-shadow .22s ease, transform .22s ease;
+  }
+  .stage-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+  .stage-card h3{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px;
+  }
+  .stage-card h3 .tag{
+    font-size:11px;font-weight:800;letter-spacing:.06em;
+    color:var(--ink-4);text-transform:uppercase;
+  }
+  .stage-card h3 .title{font-size:17px;}
+  .stage-main{color:var(--ink-2);font-size:14.5px;}
+  .stage-card .term{
+    background:none;border-bottom:1px dashed #c3cddd;color:var(--ink);
+    font-weight:600;
+  }
+  .outs{
+    list-style:none;margin-top:14px;padding-top:13px;
+    border-top:1px dashed var(--line);
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .outs li{
+    position:relative;padding-left:20px;
+    font-size:13.8px;color:var(--ink-3);line-height:1.72;
+  }
+  .outs li::before{
+    content:"";position:absolute;left:4px;top:9px;
+    width:5px;height:5px;border-radius:50%;
+    background:#b9c4d4;
+  }
+  .outs li b{color:var(--ink-2);font-weight:650;}
+
+  /* ---------- 项目卡 ---------- */
+  .proj-list{display:flex;flex-direction:column;gap:12px;}
+  .proj{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:20px 24px;
+    display:flex;gap:20px;align-items:flex-start;
+    box-shadow:var(--shadow);
+    transition:box-shadow .22s ease, transform .22s ease, border-color .22s ease;
+  }
+  .proj:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);border-color:#d8dee8;}
+  .proj-body{min-width:0;flex:1;}
+  .proj-body h3{
+    font-size:16px;margin-bottom:6px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .proj-body h3 code{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:14.5px;font-weight:700;letter-spacing:-.02em;
+  }
+  .proj-body p{font-size:14.2px;color:var(--ink-2);}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .chips span{
+    font-size:12px;font-weight:600;color:var(--ink-3);
+    background:#f4f6fa;border:1px solid var(--line-2);
+    padding:3px 10px;border-radius:7px;white-space:nowrap;
+  }
+  .btn{
+    flex:none;align-self:flex-start;
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:13px;font-weight:650;text-decoration:none;
+    color:var(--ink-2);background:#fff;
+    border:1px solid var(--line);border-radius:9px;
+    padding:7px 14px;white-space:nowrap;
+    transition:all .18s ease;
+  }
+  .btn:hover{
+    color:#fff;background:var(--ink);border-color:var(--ink);
+    box-shadow:0 8px 18px -8px rgba(12,17,24,.5);
+  }
+  .btn svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+
+  /* ---------- 设计点 ---------- */
+  .design-list{display:flex;flex-direction:column;gap:12px;}
+  .design{
+    background:var(--paper);border:1px solid var(--line);
+    border-left:3px solid var(--accent);
+    border-radius:var(--r-sm);padding:18px 22px;
+    box-shadow:var(--shadow);
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .design:hover{box-shadow:var(--shadow-hover);transform:translateX(2px);}
+  .design:nth-child(2){border-left-color:var(--accent-2);}
+  .design:nth-child(3){border-left-color:var(--teal);}
+  .design h3{font-size:15.5px;margin-bottom:7px;}
+  .design p{font-size:14.2px;color:var(--ink-2);}
+  .design code{
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:13px;background:#f1f4f9;color:#24406f;
+    padding:1.5px 6px;border-radius:5px;white-space:nowrap;
+  }
+  .design .note{
+    margin-top:11px;padding-top:10px;border-top:1px dashed var(--line-2);
+    font-size:12.8px;line-height:1.72;color:var(--ink-3);
+  }
+  .design .note b{color:#2f6df6;font-weight:700;}
+
+  /* ---------- 技术栈表 ---------- */
+  .table-wrap{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);overflow:hidden;box-shadow:var(--shadow);
+  }
+  table{border-collapse:collapse;width:100%;font-size:14px;}
+  thead th{
+    text-align:left;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--ink-4);font-weight:700;
+    background:#fafbfc;padding:13px 22px;border-bottom:1px solid var(--line);
+  }
+  tbody td{
+    padding:14px 22px;border-bottom:1px solid var(--line-2);
+    vertical-align:top;color:var(--ink-2);
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  tbody tr:hover td{background:#fafcff;}
+  tbody td:first-child{
+    font-weight:700;color:var(--ink);white-space:nowrap;width:1%;
+  }
+  tbody td:nth-child(2){
+    font-family:"SF Mono",ui-monospace,Consolas,monospace;
+    font-size:13px;color:#33415c;width:34%;
+  }
+  tbody td:nth-child(3){font-size:13.8px;color:var(--ink-3);line-height:1.7;}
+
+  /* ---------- 步骤 ---------- */
+  .steps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  .step{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:22px 24px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .step:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+  .step .big{
+    position:absolute;right:14px;top:2px;
+    font-size:60px;font-weight:800;letter-spacing:-.05em;
+    color:#f2f5fa;line-height:1;user-select:none;
+  }
+  .step h3{font-size:15.5px;margin-bottom:8px;position:relative;}
+  .step p{font-size:14px;color:var(--ink-2);position:relative;}
+
+  /* ---------- 清单 ---------- */
+  .check-list{list-style:none;display:flex;flex-direction:column;gap:9px;}
+  .check-list li{
+    position:relative;padding-left:23px;font-size:14.2px;color:var(--ink-2);
+    line-height:1.75;
+  }
+  .check-list li::before{
+    content:"";position:absolute;left:3px;top:8px;
+    width:7px;height:7px;border-radius:2px;
+    background:var(--accent-soft);border:1.5px solid #a9c1f5;
+  }
+  .panel{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:24px 26px;box-shadow:var(--shadow);
+  }
+  .panel-head{
+    display:flex;align-items:center;gap:10px;margin-bottom:16px;
+    padding-bottom:13px;border-bottom:1px solid var(--line-2);
+  }
+  .panel-head h3{font-size:15.5px;}
+  .panel-head .badge{
+    font-size:11px;font-weight:700;letter-spacing:.05em;
+    padding:2.5px 9px;border-radius:6px;
+    background:var(--accent-soft);color:var(--accent);
+  }
+  .panel:nth-child(2) .panel-head .badge{background:var(--teal-soft);color:var(--teal);}
+
+  /* ---------- 简历表达 ---------- */
+  .resume-card{
+    background:var(--paper);border:1px solid var(--line);
+    border-radius:var(--r-md);padding:22px 24px;box-shadow:var(--shadow);
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .resume-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px);}
+  .resume-card .lbl{
+    font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--ink-4);margin-bottom:9px;display:block;
+  }
+  .resume-card p{font-size:14.2px;color:var(--ink-2);}
+
+  /* ---------- 结语 ---------- */
+  .finale{
+    position:relative;overflow:hidden;
+    border-radius:var(--r-lg);padding:38px 40px;
+    background:linear-gradient(135deg,#0d1522 0%,#16233a 55%,#1b2547 100%);
+    color:#e8edf6;box-shadow:0 20px 50px -24px rgba(12,17,24,.7);
+  }
+  .finale::before{
+    content:"";position:absolute;inset:0;
+    background-image:radial-gradient(rgba(255,255,255,.1) 1px,transparent 1px);
+    background-size:24px 24px;
+    -webkit-mask-image:radial-gradient(560px 240px at 88% 0%,#000,transparent 72%);
+    mask-image:radial-gradient(560px 240px at 88% 0%,#000,transparent 72%);
+    pointer-events:none;
+  }
+  .finale > *{position:relative;z-index:1;}
+  .finale .kicker{
+    font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+    color:#7aa7ff;margin-bottom:14px;
+  }
+  .finale h2{font-size:25px;margin-bottom:16px;color:#fff;letter-spacing:-.02em;}
+  .finale p{color:#a9b7cc;font-size:14.8px;max-width:66ch;}
+  .finale p b{color:#e8edf6;font-weight:650;}
+  .flow{
+    display:flex;flex-wrap:wrap;align-items:center;gap:9px;
+    margin-top:26px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);
+  }
+  .flow .fl{
+    font-size:12.5px;font-weight:600;color:#cdd8ea;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.11);
+    padding:5px 13px;border-radius:100px;white-space:nowrap;
+  }
+  .flow .arw{color:#5d7292;font-size:12px;}
+
+  footer{
+    margin-top:44px;padding-top:22px;border-top:1px solid var(--line);
+    font-size:12.5px;color:var(--ink-4);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+
+  /* ================= 术语下钻：可点击术语 ================= */
+  .t{
+    -webkit-appearance:none;appearance:none;
+    display:inline;margin:0;padding:0 2px;
+    font-family:inherit;font-size:inherit;font-weight:inherit;
+    line-height:inherit;letter-spacing:inherit;color:inherit;
+    background:rgba(47,109,246,.055);border:0;border-bottom:1px dotted rgba(47,109,246,.6);
+    border-radius:3px;cursor:pointer;text-align:left;
+    transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .t:hover{background:#e0ecff;color:#1c4fd6;border-bottom-color:#1c4fd6;}
+  .t:focus-visible{outline:2px solid rgba(47,109,246,.5);outline-offset:2px;border-bottom-color:transparent;}
+  .t.is-open{background:#d8e6ff;color:#1c4fd6;border-bottom-color:transparent;}
+  .finale .t{background:rgba(122,167,255,.13);border-bottom-color:rgba(122,167,255,.6);}
+  .finale .t:hover,.finale .t.is-open{background:rgba(122,167,255,.26);color:#fff;border-bottom-color:transparent;}
+  .chips .t,.chips .t:hover{background:transparent;border-bottom-color:transparent;}
+  .chips .t:hover{background:#e2edff;}
+
+  /* 已标注的关键字（项目名等）与可点术语区分：实底色，无下划线 */
+  .stage-card .term{
+    background:#eef2f9;color:#2c3e5c;font-weight:650;
+    padding:1px 5px;border-radius:5px;border-bottom:0;
+    -webkit-box-decoration-break:clone;box-decoration-break:clone;
+  }
+
+  /* ================= 详情面板 ================= */
+  .term-overlay{
+    position:fixed;inset:0;z-index:200;
+    display:flex;align-items:center;justify-content:center;
+    padding:36px 22px;
+    background:rgba(10,15,22,.44);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    opacity:0;visibility:hidden;
+    transition:opacity .22s ease,visibility .22s ease;
+  }
+  .term-overlay.open{opacity:1;visibility:visible;}
+  .term-panel{
+    width:min(690px,100%);max-height:min(86vh,880px);
+    display:flex;flex-direction:column;overflow:hidden;
+    background:#fff;border-radius:20px;
+    box-shadow:0 36px 90px -28px rgba(10,15,22,.5),0 0 0 1px rgba(10,15,22,.05);
+    transform:translateY(16px) scale(.985);
+    transition:transform .28s cubic-bezier(.22,.9,.3,1);
+  }
+  .term-overlay.open .term-panel{transform:none;}
+
+  .tp-head{
+    flex:none;display:flex;align-items:center;gap:10px;
+    padding:13px 16px;border-bottom:1px solid var(--line-2);background:#fff;
+  }
+  .tp-nav{
+    display:inline-flex;align-items:center;gap:6px;
+    font-family:inherit;font-size:12.5px;font-weight:650;
+    color:var(--ink-2);background:#fff;border:1px solid var(--line);
+    border-radius:9px;padding:6px 12px;cursor:pointer;
+    transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+    max-width:62%;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .tp-nav:hover{color:#fff;background:var(--ink);border-color:var(--ink);}
+  .tp-nav svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2.2;flex:none;}
+  .tp-cat{
+    margin-left:auto;flex:none;
+    font-size:11px;font-weight:800;letter-spacing:.06em;
+    color:var(--accent);background:var(--accent-soft);
+    padding:3px 10px;border-radius:6px;white-space:nowrap;
+  }
+  .tp-close{
+    flex:none;width:31px;height:31px;display:grid;place-items:center;
+    font-family:inherit;font-size:13px;color:var(--ink-3);
+    background:#fff;border:1px solid var(--line);border-radius:9px;
+    cursor:pointer;transition:background-color .16s ease,color .16s ease,border-color .16s ease;
+  }
+  .tp-close:hover{background:#fff1f1;color:#c0392b;border-color:#f3c9c9;}
+
+  .tp-body{flex:1;min-height:0;overflow-y:auto;padding:26px 30px 32px;overscroll-behavior:contain;}
+  .tp-body::-webkit-scrollbar{width:9px;}
+  .tp-body::-webkit-scrollbar-thumb{background:#dde2ea;border-radius:9px;border:3px solid #fff;}
+  .tp-name{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.28;}
+  .tp-zh{font-size:13.5px;font-weight:650;color:var(--ink-3);margin-top:5px;}
+  .tp-tagline{
+    margin-top:18px;padding:14px 18px;
+    background:linear-gradient(90deg,#f0f5ff,#f8faff 70%);
+    border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+    font-size:14.4px;line-height:1.8;color:#1c2b42;
+  }
+  .tp-sec{margin-top:22px;}
+  .tp-sec h4,.tp-rel h4{
+    font-size:10.5px;font-weight:800;letter-spacing:.13em;
+    text-transform:uppercase;color:var(--ink-4);margin-bottom:7px;
+  }
+  .tp-sec p{font-size:14.2px;line-height:1.85;color:var(--ink-2);}
+  .tp-sec.pitfall p{color:#6b4a17;}
+  .tp-sec.pitfall h4{color:#b8730a;}
+  .tp-rel{margin-top:26px;padding-top:20px;border-top:1px dashed var(--line);}
+  .tp-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px;}
+  .tp-chip{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:inherit;font-size:12.5px;font-weight:650;color:var(--ink-2);
+    background:#f5f7fb;border:1px solid var(--line);border-radius:8px;
+    padding:6px 11px;cursor:pointer;
+    transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .16s ease;
+  }
+  .tp-chip:hover{color:#fff;background:var(--accent);border-color:var(--accent);transform:translateY(-1px);}
+  .tp-chip .arr{font-size:12px;opacity:.55;line-height:1;}
+  .tp-chip:hover .arr{opacity:.9;}
+
+  /* 首次提示气泡 */
+  .term-hint{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,16px);
+    z-index:150;pointer-events:none;white-space:nowrap;
+    font-size:12.5px;font-weight:600;color:#fff;
+    background:rgba(12,17,24,.92);
+    padding:9px 18px;border-radius:100px;
+    box-shadow:0 16px 36px -14px rgba(10,15,22,.7);
+    opacity:0;transition:opacity .3s ease,transform .3s ease;
+  }
+  .term-hint.show{opacity:1;transform:translate(-50%,0);}
+  .term-hint b{color:#8fb3ff;font-weight:700;}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:860px){
+    .term-overlay{padding:0;align-items:flex-end;}
+    .term-panel{
+      width:100%;max-height:92vh;
+      border-radius:20px 20px 0 0;
+      transform:translateY(100%);
+    }
+    .term-overlay.open .term-panel{transform:translateY(0);}
+    .tp-body{padding:22px 20px 28px;}
+    .tp-name{font-size:22px;}
+    .term-hint{bottom:18px;font-size:12px;padding:8px 15px;white-space:normal;max-width:calc(100% - 36px);text-align:center;}
+  }
+
+  @media (max-width:1180px){
+    .layout{grid-template-columns:1fr;padding:0 28px;gap:0;}
+    .toc{display:none;}
+  }
+  @media (max-width:860px){
+    body{overflow-x:hidden;}
+    .layout{padding:0 18px;}
+    main{padding:26px 0 64px;}
+    h1{font-size:29px;line-height:1.28;}
+    h2{font-size:24px;}
+    .hero{padding:34px 24px 28px;border-radius:18px;}
+    .grid-3,.grid-2,.steps{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;gap:16px;}
+    .stat .num{font-size:26px;}
+    .proj{flex-direction:column;gap:14px;padding:20px;}
+    .btn{align-self:stretch;justify-content:center;}
+    .stage{padding-left:52px;}
+    .stage-badge{width:38px;height:38px;border-radius:11px;font-size:12.5px;}
+    .timeline::before{left:19px;}
+    .stage-card{padding:18px 20px;}
+    .finale{padding:28px 24px;}
+    .finale h2{font-size:21px;}
+    .finale p{font-size:14px;}
+    .flow .fl{white-space:normal;}
+    table{font-size:13px;}
+    thead th,tbody td{padding:11px 14px;}
+    tbody td:nth-child(2){width:auto;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;scroll-behavior:auto!important;}
+  }
+  @media print{
+    body{background:#fff;}
+    .toc,#progress{display:none;}
+    .layout{display:block;padding:0;}
+    section{break-inside:avoid;}
+    .card,.stage-card,.proj,.panel,.design,.step,.table-wrap,.resume-card{box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<div class="layout">
+  <aside class="toc">
+    <div class="toc-title">目录</div>
+    <ol>
+      <li><a href="#overview">学习路线概览</a></li>
+      <li><a href="#principles">三条前置原则</a></li>
+      <li><a href="#roadmap">四阶段路线总览</a></li>
+      <li><a href="#projects">推荐项目</a></li>
+      <li><a href="#craft">Craft Agents 设计点</a></li>
+      <li><a href="#stack">技术栈拆解</a></li>
+      <li><a href="#first">第一个项目怎么做</a></li>
+      <li><a href="#refine">场景细化清单</a></li>
+      <li><a href="#resume">写进简历</a></li>
+      <li><a href="#goal">最终目标</a></li>
+    </ol>
+  </aside>
+
+  <main>
+
+    <!-- ========== Hero ========== -->
+    <section id="overview">
+      <div class="hero">
+        <div class="eyebrow"><span class="dot"></span>Agent 开发学习路线</div>
+        <h1>从会用工具，<br>到能判断 <span class="hl">Agent 架构</span> 好坏</h1>
+        <p class="lede">
+          目标不是逐行啃源码，而是建立<strong>工程判断力</strong>：看懂 agent loop、状态机、上下文管理、
+          MCP 与 Skill 发现、工具调用、记忆管理，并用一个全栈项目落地。
+        </p>
+        <div class="stats">
+          <div class="stat">
+            <div class="num">3<span>层</span></div>
+            <em>扫盲、架构理解、项目落地</em>
+          </div>
+          <div class="stat">
+            <div class="num">5<span>个</span></div>
+            <em>重点项目与教程资源</em>
+          </div>
+          <div class="stat">
+            <div class="num">1<span>个</span></div>
+            <em>可写进简历的垂直 Agent 项目</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 原则 ========== -->
+    <section id="principles" class="principles">
+      <div class="sec-head">
+        <div class="sec-kicker">前置认知</div>
+        <h2>先建立判断力，再追求代码量</h2>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <h3><span class="p-num">01</span>不要一上来手搓框架</h3>
+          <p>先理解优秀 agent harness 中模型、工具、记忆、权限、状态与上下文如何协同。</p>
+        </article>
+        <article class="card">
+          <h3><span class="p-num">02</span>不要只做聊天框</h3>
+          <p>能落地的项目要有工具约束、评测集、失败分析和成本控制。</p>
+        </article>
+        <article class="card">
+          <h3><span class="p-num">03</span>善用 AI 编程</h3>
+          <p>用 Codex、Claude Code 或同类 coding plan 做方案讨论、文档初始化、生成与迭代。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== 路线总览 ========== -->
+    <section id="roadmap">
+      <div class="sec-head">
+        <div class="sec-kicker">Roadmap</div>
+        <h2>路线总览：从概念扫盲到工程落地</h2>
+        <p class="sec-desc">时间有限时，把源码阅读当作辅助，把「能否解释系统为什么这样设计」作为主线。四个阶段对应三层目标：01–02 打认知（扫盲 + 架构理解），03–04 做落地（项目拆解 + 方案设计）。</p>
+      </div>
+
+      <div class="timeline">
+        <div class="stage">
+          <div class="stage-badge">01</div>
+          <div class="stage-card">
+            <h3><span class="tag">阶段 01</span><span class="title">入门扫盲</span></h3>
+            <p class="stage-main">
+              知道 Agent 领域在讨论什么。用 <span class="term">hello-agents</span> 补齐概念。
+              重点不是抄代码，而是建立词汇表：Agent、Tool、Memory、RAG、Multi-Agent、Workflow、Evaluation。
+            </p>
+            <ul class="outs">
+              <li>输出一页<b>概念地图</b>：每个概念对应哪个工程模块。</li>
+              <li>先读 README、架构图和模块命名，再追源码细节。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-badge">02</div>
+          <div class="stage-card">
+            <h3><span class="tag">阶段 02</span><span class="title">深入理解</span></h3>
+            <p class="stage-main">
+              看懂 agent loop 与 harness。看 <span class="term">learn-claude-code</span> 与
+              <span class="term">learn-harness-engineering</span>。关注状态机、上下文裁剪、工具协议、
+              权限边界、错误恢复、记忆、Skill 与 MCP 发现。
+            </p>
+            <ul class="outs">
+              <li>画出<b>用户输入 → 工具执行 → 模型续写 → 结果落库</b>的完整链路。</li>
+              <li>说明哪些环节用代码，哪些交给模型，哪些需要人类确认。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-badge">03</div>
+          <div class="stage-card">
+            <h3><span class="tag">阶段 03</span><span class="title">项目拆解</span></h3>
+            <p class="stage-main">
+              用 <span class="term">Craft Agents</span> 建立全栈参照系。Craft Agents OSS 是全栈 Agent 参考：
+              类型层、共享业务逻辑、桌面端、服务端、CLI、WebUI、会话查看器分层清晰。
+            </p>
+            <ul class="outs">
+              <li>先用 <b>Zread</b> 读架构报告，不必从源码第一行硬啃。</li>
+              <li>用 Codex 创建项目理解 Skill，作为后续系统设计参考。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="stage">
+          <div class="stage-badge">04</div>
+          <div class="stage-card">
+            <h3><span class="tag">阶段 04</span><span class="title">方案设计</span></h3>
+            <p class="stage-main">
+              用 Spec 与 Plan 模式收敛项目。开 Plan 模式明确业务场景、用户路径、工具边界、数据源、
+              权限策略、失败处理和评测方式。
+            </p>
+            <ul class="outs">
+              <li>先定义行为，再让 coding agent 实现。</li>
+              <li>让 AI 初始化 PRD、架构、信源、编码规范和迭代清单。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 推荐项目 ========== -->
+    <section id="projects">
+      <div class="sec-head">
+        <div class="sec-kicker">Resources</div>
+        <h2>推荐项目：分别训练不同能力</h2>
+        <p class="sec-desc">每个项目只抓一个目标。先把它们当能力训练材料，不要都当源码题刷。</p>
+      </div>
+
+      <div class="proj-list">
+        <article class="proj">
+          <div class="proj-body">
+            <h3><code>hello-agents</code></h3>
+            <p>入门扫盲项目。快速了解 Agent 概念、教程脉络和常见场景，重点是术语和问题意识。</p>
+            <div class="chips"><span>概念扫盲</span><span>Agent 基础</span><span>适合第一站</span></div>
+          </div>
+          <a class="btn" href="https://github.com/datawhalechina/hello-agents" target="_blank" rel="noopener">打开 GitHub
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-body">
+            <h3><code>learn-claude-code</code></h3>
+            <p>用小型实现理解 Claude Code 类 harness。重点看 agent loop、工具调用、上下文、状态推进和错误处理。</p>
+            <div class="chips"><span>agent loop</span><span>状态机</span><span>tool calling</span></div>
+          </div>
+          <a class="btn" href="https://github.com/shareAI-lab/learn-claude-code" target="_blank" rel="noopener">打开 GitHub
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-body">
+            <h3><code>learn-harness-engineering</code></h3>
+            <p>学 harness engineering：如何设计输入输出、工具边界、观测、回放、评测和失败恢复。</p>
+            <div class="chips"><span>harness</span><span>工程边界</span><span>评测思维</span></div>
+          </div>
+          <a class="btn" href="https://github.com/walkinglabs/learn-harness-engineering" target="_blank" rel="noopener">打开 GitHub
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-body">
+            <h3><code>craft-agents-oss</code></h3>
+            <p>全栈 Agent 参照。学习类型层、共享业务逻辑、Claude/Pi 后端、来源管理、会话、权限、自动化如何组合。</p>
+            <div class="chips"><span>全栈 Agent</span><span>Electron</span><span>MCP 与 Skill</span><span>架构参考</span></div>
+          </div>
+          <a class="btn" href="https://github.com/lukilabs/craft-agents-oss" target="_blank" rel="noopener">打开 GitHub
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </article>
+
+        <article class="proj">
+          <div class="proj-body">
+            <h3><code>Zread 项目解析</code></h3>
+            <p>把以上项目丢给 Zread 做结构化解析。先读概述、架构、模块边界和关键流程，再决定是否深入源码。</p>
+            <div class="chips"><span>仓库解析</span><span>快速建立全局视角</span><span>减少无效啃源码</span></div>
+          </div>
+          <a class="btn" href="https://zread.ai" target="_blank" rel="noopener">打开 Zread
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg>
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== Craft Agents 设计点 ========== -->
+    <section id="craft">
+      <div class="sec-head">
+        <div class="sec-kicker">Architecture</div>
+        <h2>Craft Agents 值得学习的设计点</h2>
+        <p class="sec-desc">它适合作为全栈 Agent 架构样板：不必复刻，但要能解释为什么这样分层。</p>
+      </div>
+      <div class="design-list">
+        <article class="design">
+          <h3>类型层与业务层分离</h3>
+          <p><code>@craft-agent/core</code> 是零依赖的契约层，只放共享类型；<code>@craft-agent/shared</code> 是多端共用的业务层（agent / auth / sessions / sources）；应用层只消费契约，不碰实现。</p>
+          <p class="note">命名与直觉相反：<b>core</b> 指「最底层的核心契约」，<b>shared</b> 指「被多端共享的业务」。这是官方仓库的真实结构，不是写反了。</p>
+        </article>
+        <article class="design">
+          <h3>多后端 Agent 抽象</h3>
+          <p>Claude 与 Pi 后端并行，应用不绑定单一 SDK，方便做多提供商路由与成本分层。</p>
+        </article>
+        <article class="design">
+          <h3>来源、权限与自动化</h3>
+          <p>MCP、REST API、本地文件、会话工具、权限模式和自动化进入统一运行时，而不是散落在 UI 里。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== 技术栈 ========== -->
+    <section id="stack">
+      <div class="sec-head">
+        <div class="sec-kicker">Tech Stack</div>
+        <h2>技术栈拆解</h2>
+        <p class="sec-desc">按层看：每一层只解决一个问题，先理解职责边界，再记具体库名。</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>层级</th><th>技术</th><th>学习重点</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>运行时</td>
+              <td>Bun、TypeScript strict ESM</td>
+              <td>统一包管理、脚本、类型约束和构建入口。</td>
+            </tr>
+            <tr>
+              <td>桌面端与构建</td>
+              <td>Electron、esbuild（主进程）、Vite（渲染进程）</td>
+              <td>主进程、预加载脚本、渲染进程和本地权限边界；主进程用 esbuild 打成 cjs，渲染进程用 Vite 构建。</td>
+            </tr>
+            <tr>
+              <td>UI 层</td>
+              <td>React、Tailwind CSS v4、shadcn/ui（Radix）、Jotai</td>
+              <td>会话列表、消息流、工具调用态、设置面板和响应式交互。</td>
+            </tr>
+            <tr>
+              <td>Agent SDK</td>
+              <td>Claude Agent SDK、Pi Coding Agent</td>
+              <td>后端抽象、消息流、工具调用约束和权限确认。</td>
+            </tr>
+            <tr>
+              <td>MCP</td>
+              <td>@modelcontextprotocol/sdk</td>
+              <td>工具发现、外部服务接入、协议边界和可扩展来源。</td>
+            </tr>
+            <tr>
+              <td>传输</td>
+              <td>JSONL、WebSocket RPC</td>
+              <td>流式事件、会话恢复、跨端服务和桌面客户端模式。</td>
+            </tr>
+            <tr>
+              <td>校验与观测</td>
+              <td>Zod、Sentry</td>
+              <td>输出 schema、错误分类、日志、回放和线上问题定位。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== 第一个项目 ========== -->
+    <section id="first">
+      <div class="sec-head">
+        <div class="sec-kicker">Build</div>
+        <h2>第一个项目怎么做</h2>
+        <p class="sec-desc">做一个能演示、能解释架构、能展示迭代过程的项目。小也可以，但要有业务闭环。</p>
+      </div>
+      <div class="steps">
+        <article class="step">
+          <div class="big">1</div>
+          <h3>准备 AI 编程环境</h3>
+          <p>至少开一个 coding plan，核心是能持续 Plan、执行、验证、复盘。</p>
+        </article>
+        <article class="step">
+          <div class="big">2</div>
+          <h3>建项目理解 Skill</h3>
+          <p>让 Codex 理解 Craft Agents OSS，再沉淀成架构参考 Skill。</p>
+        </article>
+        <article class="step">
+          <div class="big">3</div>
+          <h3>选 Agent 框架</h3>
+          <p>试 Pi Agent SDK 或 Claude Agent SDK，把文档和示例仓库变成开发 Skill。</p>
+        </article>
+        <article class="step">
+          <div class="big">4</div>
+          <h3>先写 Spec，再 vibe coding</h3>
+          <p>先定 PRD、架构、数据源、工具契约、评测计划和错误处理，再生成系统雏形。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== 场景细化 ========== -->
+    <section id="refine">
+      <div class="sec-head">
+        <div class="sec-kicker">Refine</div>
+        <h2>Agent 场景细化清单</h2>
+        <p class="sec-desc">雏形之后，真正拉开差距的是业务收窄、工具设计、评测和优化。</p>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>业务与工具</h3><span class="badge">Scope</span>
+          </div>
+          <ul class="check-list">
+            <li>明确目标用户和高频任务，不做泛泛的万能助手。</li>
+            <li>工具收到业务函数（K 线、市值、PE、持仓、财报、预警）。</li>
+            <li>写清参数、返回值、失败情况、成本和禁止场景。</li>
+            <li>把 Skill 做成可维护资产，而不是一次性提示词。</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <h3>评测与优化</h3><span class="badge">Eval</span>
+          </div>
+          <ul class="check-list">
+            <li>建立小而准的评测集，覆盖正常、边界和诱导错误。</li>
+            <li>记录失败归档：工具、上下文、模型、业务规则。</li>
+            <li>跑满实验，用数据解释机制有正贡献。</li>
+            <li>对比不同模型、提示词、工具粒度的成功率、时延和成本。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 简历 ========== -->
+    <section id="resume">
+      <div class="sec-head">
+        <div class="sec-kicker">Showcase</div>
+        <h2>如何把项目写进简历</h2>
+        <p class="sec-desc">不要只写「基于大模型实现智能问答」，要写架构、工具、评测和优化。</p>
+      </div>
+      <div class="grid-3">
+        <article class="resume-card">
+          <span class="lbl">架构表达</span>
+          <p>写 agent loop、工具注册、会话状态、上下文裁剪、权限确认、记忆和错误恢复。</p>
+        </article>
+        <article class="resume-card">
+          <span class="lbl">业务表达</span>
+          <p>写业务场景、关键工具、数据源、用户路径和约束条件。</p>
+        </article>
+        <article class="resume-card">
+          <span class="lbl">结果表达</span>
+          <p>写评测集规模、成功率、失败类型、成本优化和消融实验结论。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ========== 最终目标 ========== -->
+    <section id="goal">
+      <div class="finale">
+        <div class="kicker">Final Goal</div>
+        <h2>不是背框架，而是形成判断力</h2>
+        <p>
+          看懂<b>核心循环</b>、拆解<b>工具发现</b>、<b>上下文管理</b>、<b>权限控制</b>、<b>失败处理</b>和
+          <b>持续优化</b>，再结合目标岗位 JD 做一个垂直项目，就能拿到可展示、可复盘、可写进简历的作品。
+        </p>
+        <div class="flow">
+          <span class="fl">概念扫盲</span><span class="arw">→</span>
+          <span class="fl">agent harness</span><span class="arw">→</span>
+          <span class="fl">Craft Agents 全栈架构</span><span class="arw">→</span>
+          <span class="fl">Spec / Plan 开发</span><span class="arw">→</span>
+          <span class="fl">垂直场景评测优化</span>
+        </div>
+      </div>
+      <footer>
+        <span>Agent 开发学习路线 · 内容整理自原始图文</span>
+        <span>建议阅读顺序：概念扫盲 → harness → 全栈架构 → Spec/Plan → 评测优化</span>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  var bar = document.getElementById('progress');
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var p = max > 0 ? (h.scrollTop || document.body.scrollTop) / max : 0;
+    bar.style.width = (p * 100).toFixed(2) + '%';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var el = document.getElementById(id);
+    if (el) map[id] = a;
+  });
+  var targets = Array.prototype.slice.call(document.querySelectorAll('main section[id]'));
+
+  function setActive(id){
+    links.forEach(function(a){ a.classList.remove('active'); });
+    if (map[id]) map[id].classList.add('active');
+  }
+
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      var visible = entries.filter(function(e){ return e.isIntersecting; });
+      if (visible.length){
+        visible.sort(function(a,b){ return a.boundingClientRect.top - b.boundingClientRect.top; });
+        setActive(visible[0].target.id);
+      }
+    }, {rootMargin:'-8% 0px -70% 0px', threshold:0});
+    targets.forEach(function(t){ io.observe(t); });
+  }
+})();
+</script>
+<!-- ================= 术语下钻：面板 ================= -->
+<div class="term-overlay" id="termOverlay" aria-hidden="true">
+  <div class="term-panel" role="dialog" aria-modal="true" aria-labelledby="tpName">
+    <div class="tp-head">
+      <button class="tp-nav" id="tpBack" type="button">
+        <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        <span id="tpBackText">关闭</span>
+      </button>
+      <span class="tp-cat" id="tpCat">术语</span>
+      <button class="tp-close" id="tpClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="tp-body" id="tpBody"></div>
+  </div>
+</div>
+<div class="term-hint" id="termHint">文中<b>带虚线的词</b>都能点开看解释 · 可逐层下钻再返回</div>
+
+<!-- terms-data-start -->
+<script>
+window.__T1 = {
+  "agent-loop": {
+    name: "agent loop", zh: "Agent 主循环", cat: "核心机制",
+    alias: ["Agent 循环", "核心循环"],
+    tagline: "模型输出、工具执行、结果回灌——那个不断重复直到任务收敛的循环。",
+    what: "一轮循环大致是：组装上下文 → 调用模型 → 判断这一轮是文本回复还是工具请求 → 执行工具 → 把结果写回消息历史 → 进入下一轮。循环的退出条件（模型给出最终答复、达到最大步数、预算耗尽、用户中断）和每一步的状态记录，构成了 Agent 与「一次性问答」的根本区别。",
+    why: "所有 Agent 框架——Claude Code、Craft Agents、Pi——外壳不同，但这条循环是同一套骨架。看懂它，换框架就只是换壳；判断架构好坏，第一眼看的就是它有没有清晰的终止条件、可中断点和可观测的中间事件。",
+    pitfall: "把「一次模型调用」当成完整循环；或者循环没有步数与预算上限，工具反复失败时无限空转烧钱。",
+    rel: ["tool-calling", "state-machine", "context-trimming"]
+  },
+  "harness": {
+    name: "harness", zh: "Agent 脚手架 / 承载层", cat: "核心机制",
+    alias: ["agent harness", "harness engineering"],
+    tagline: "套在模型外面，负责喂上下文、跑工具、管权限和状态的那层工程代码。",
+    what: "模型本身只会「读文本、出文本」。harness 负责把它变成能干活的系统：拼系统提示词、注入工具定义、解析 tool call、执行并回填结果、裁剪超长上下文、处理权限确认、在失败时重试或回滚。Claude Code 的 harness 就是它的产品本体。",
+    why: "同一个模型换一套 harness，效果可以差一倍。这份路线把「理解优秀 harness」放在写业务之前，就是因为大多数 Agent 质量问题不是模型问题，而是 harness 设计问题。",
+    pitfall: "以为换个更强的模型就能解决一切，忽略上下文裁剪与权限设计——那才是效果差距的真正来源。",
+    rel: ["agent-loop", "context-trimming", "permission"]
+  },
+  "state-machine": {
+    name: "state machine", zh: "状态机", cat: "核心机制",
+    alias: ["状态机"],
+    tagline: "用有限个明确状态，描述 Agent 每一步「现在处于什么阶段、下一步能去哪」。",
+    what: "典型状态如 idle / thinking / awaiting_tool / awaiting_user_approval / done / failed。每次迁移都有明确的触发条件和副作用，而不是靠一堆 if-else 和布尔标志勉强维持。",
+    why: "Agent 是长流程、可中断、可恢复的。没有状态机，会话恢复、断点续跑、权限等待都会变成补丁叠补丁。Craft Agents 把会话状态当一等公民，前提就是有清晰的状态模型。",
+    pitfall: "用「loading 布尔值 + 一堆 flag」代替状态机，最后没人说得清当前到底在等什么。",
+    rel: ["agent-loop", "session", "error-recovery"]
+  },
+  "turn": {
+    name: "turn", zh: "轮次", cat: "核心机制",
+    tagline: "用户一句话到给出可交付结果之间的完整过程，中间可能含多次模型与工具的往返。",
+    what: "一轮里可以有 N 次模型调用和 M 次工具执行，但对用户只呈现为一个连续的答复过程。把 turn 和「单次模型调用」区分开，才能正确设计中断、超时和计费。",
+    why: "上下文预算和成本都按 turn 累积。理解 turn，才知道为什么「一句话让 Agent 查十个表」会瞬间吃掉几十 K token。",
+    pitfall: "按「调用次数」给用户算配额，结果同一个需求的花费差异巨大，账单无法解释。",
+    rel: ["agent-loop", "context-window", "cost-control"]
+  },
+  "context-window": {
+    name: "context window", zh: "上下文窗口", cat: "核心机制",
+    alias: ["上下文窗口", "上下文"],
+    tagline: "模型一次能「看见」的 token 上限，Agent 的所有决策都发生在这个窗口内。",
+    what: "窗口里通常挤着：系统提示词、工具定义、历史消息、工具返回的原始数据、检索到的文档。工具返回往往是最大的一块——一个网页正文、一份财报就能占掉几千 token。",
+    why: "几乎所有 Agent 的工程难点最终都收敛到「窗口不够用怎么办」。理解了窗口，才能理解为什么要裁剪、要摘要、要把大结果落盘再按需读取。",
+    pitfall: "把工具返回的原始 JSON 全量塞回上下文，几次之后窗口被脏数据占满，模型开始丢关键指令。",
+    rel: ["context-trimming", "turn", "token"]
+  },
+  "context-trimming": {
+    name: "上下文裁剪", zh: "context trimming / 上下文管理", cat: "核心机制",
+    alias: ["context trimming", "上下文管理"],
+    tagline: "在窗口塞满之前，主动决定哪些内容留下、哪些摘要、哪些丢弃。",
+    what: "常见策略：保留最近 N 轮完整对话、把早期工具结果替换为一行摘要、把大文件落盘只留路径和摘要、对重复的工具输出去重、必要时重新检索而不是保留全文。",
+    why: "裁剪策略直接决定 Agent 能不能跑长任务，也决定它会不会「忘了前面说过什么」。这是 harness 里最需要工程判断的一块，也是面试里最容易问出深度的地方。",
+    pitfall: "粗暴按字符截断，把工具返回的 JSON 从中间切断，模型看到残缺数据后开始编造结论。",
+    rel: ["context-window", "memory", "harness"]
+  },
+  "tool-calling": {
+    name: "tool calling", zh: "工具调用", cat: "核心机制",
+    alias: ["工具调用"],
+    tagline: "模型并不直接执行任何东西，它只输出一个「我要调用某工具 + 参数」的结构化请求。",
+    what: "流程是：模型返回 tool call（工具名 + JSON 参数）→ harness 校验参数 → 真正执行 → 把结果作为 tool 消息回填 → 模型继续。干活的是你的代码，模型只负责决策。",
+    why: "这是整个 Agent 工程最重要的认知。它意味着所有安全边界、成本控制、权限确认都必须落在「执行」这一步，而不能指望模型自觉。",
+    pitfall: "以为模型能直接访问数据库；或者不校验参数就执行，被模型幻觉出来的字段名直接打穿。",
+    rel: ["tool-schema", "tool-registry", "hitl"]
+  },
+  "tool-schema": {
+    name: "tool schema", zh: "工具契约 / 参数描述", cat: "核心机制",
+    alias: ["工具契约", "工具协议", "工具边界", "JSON Schema"],
+    tagline: "用结构化定义告诉模型：这个工具叫什么、要什么参数、返回什么、什么时候该用。",
+    what: "通常包含名称、自然语言描述、参数的 JSON Schema、返回值说明和调用示例。描述写得越清楚，模型的选型和填参就越准。",
+    why: "工具设计是 Agent 效果的最大杠杆之一。同一个能力，拆成三个语义清晰的窄工具，往往比一个参数复杂的宽工具效果好得多——这就是「工具粒度」被反复强调的原因。",
+    pitfall: "描述只写「查询数据」，模型根本不知道何时该用；参数全靠自由文本，校验无从下手。",
+    rel: ["tool-calling", "tool-registry", "zod"]
+  },
+  "tool-registry": {
+    name: "tool registry", zh: "工具注册表", cat: "核心机制",
+    alias: ["工具注册", "工具发现"],
+    tagline: "集中登记所有可用工具及其发现机制，而不是把工具硬编码在调用点。",
+    what: "注册表负责：工具清单管理、按场景动态挂载、来源标注（内置 / MCP / 本地）、权限级别绑定、启用与停用。接入一个 MCP 服务，本质上就是往注册表里动态加条目。",
+    why: "工具一多，散落各处的调用逻辑就不可维护。注册表让「工具从哪来、谁能用、要不要确认」变成可查询的配置，也是做权限与审计的前提。",
+    pitfall: "所有工具常驻注入系统提示词，几十个工具塞满上下文，模型选型准确率暴跌。",
+    rel: ["mcp", "tool-schema", "permission"]
+  },
+  "memory": {
+    name: "memory", zh: "记忆管理", cat: "核心机制",
+    alias: ["记忆管理", "记忆"],
+    tagline: "跨越单次会话、把「值得记住的事」持久化，并在需要时召回的机制。",
+    what: "分三层：会话内的短期记忆（就是消息历史）、跨会话的长期记忆（用户偏好、项目约定）、以及外部知识（用 RAG 检索）。写什么、何时写、怎么召回，是设计的核心。",
+    why: "没有记忆的 Agent 每次都是陌生人；记忆设计糟糕的 Agent 会把过期信息和错误结论固化成「事实」，越用越偏。",
+    pitfall: "把整段对话原样写进记忆库，召回时噪声彻底淹没信号。",
+    rel: ["context-trimming", "rag", "session"]
+  },
+  "session": {
+    name: "session", zh: "会话状态", cat: "核心机制",
+    alias: ["会话状态"],
+    tagline: "一次对话的完整状态快照：消息历史、已挂载工具、权限模式、待确认操作、未完成任务。",
+    what: "会话要能持久化、能恢复、能在多端之间同步。桌面端关掉再打开，任务应该接着跑；服务端重启，会话不能丢。",
+    why: "长任务 Agent 一旦没有可恢复的会话，任何中断都等于前功尽弃。Craft Agents 专门做「会话查看器」，就是把会话当核心资产而不是临时变量。",
+    pitfall: "会话状态散落在 UI 组件的 useState 里，一刷新就失忆。",
+    rel: ["state-machine", "jsonl", "replay"]
+  },
+  "permission": {
+    name: "permission", zh: "权限边界", cat: "核心机制",
+    alias: ["权限边界", "权限模式", "权限策略", "权限确认", "权限控制", "权限"],
+    tagline: "明确 Agent 能碰什么、不能碰什么、哪些操作必须先问人。",
+    what: "常见维度：文件系统的读写范围、网络域名白名单、可执行的命令、可调用的外部服务，以及危险操作的二次确认。权限模式通常分档，如只读 / 询问 / 自动。",
+    why: "这是 Agent 从 demo 走向可交付的分水岭。工具调用的执行权在你手里，权限设计就是你的刹车——没有刹车的系统不能上真实业务。",
+    pitfall: "只在前端做按钮禁用，后端执行层毫无校验，绕过 UI 就畅通无阻。",
+    rel: ["hitl", "tool-calling", "sandbox"]
+  },
+  "hitl": {
+    name: "human-in-the-loop", zh: "人类在环 / 人工确认", cat: "核心机制",
+    alias: ["人类确认", "人工确认"],
+    tagline: "在关键节点主动暂停，等人点头再继续。",
+    what: "典型场景：执行写操作前、调用付费接口前、结果置信度不足时。要点是「暂停」必须是一个可恢复的状态，而不是阻塞线程干等。",
+    why: "完全自主的 Agent 在真实业务里几乎不可接受。会设计确认点，比追求全自动更能体现工程成熟度。",
+    pitfall: "把确认做成同步阻塞弹窗，用户离开页面任务就死了；或者事无巨细都要确认，用户直接关掉产品。",
+    rel: ["permission", "state-machine", "session"]
+  },
+  "error-recovery": {
+    name: "error recovery", zh: "错误恢复", cat: "核心机制",
+    alias: ["错误恢复", "失败恢复", "失败处理"],
+    tagline: "工具失败、格式错误、模型跑偏之后，系统如何自愈而不是整轮崩掉。",
+    what: "手段包括：参数校验失败时把错误信息回喂给模型让它重试、工具超时后降级到备用数据源、连续失败 N 次后切换策略、把失败上下文写入归档供人工排查。",
+    why: "真实环境里工具失败是常态而非异常。错误恢复做得好，成功率是缓慢下降；做得差，就是一步错、全盘废。",
+    pitfall: "把工具异常直接抛给用户看堆栈；或者无限重试同一个必然失败的调用。",
+    rel: ["state-machine", "observability", "replay"]
+  },
+  "subagent": {
+    name: "subagent", zh: "子 Agent", cat: "核心机制",
+    alias: ["子 Agent", "子智能体"],
+    tagline: "主 Agent 把一段独立子任务，派给另一个拥有独立上下文和工具集的 Agent。",
+    what: "子 Agent 的核心价值是上下文隔离：让搜索、读代码、跑分析这类会产生大量原始数据的工作发生在子上下文里，只把结论带回主线。",
+    why: "这是控制上下文膨胀最有效的手段之一，也是 Multi-Agent 架构里真正落地的部分——而不是几个 Agent 互相聊天。",
+    pitfall: "为了架构图好看而拆一堆 Agent，通信开销比任务本身还大。",
+    rel: ["multi-agent", "context-trimming", "agent-loop"]
+  },
+  "streaming": {
+    name: "streaming", zh: "流式输出", cat: "核心机制",
+    alias: ["流式", "流式事件"],
+    tagline: "模型边生成边推送，而不是等全部算完再一次性返回。",
+    what: "对 Agent 而言，流式不只是打字机效果：工具调用的参数也是流式到达的，事件流里要区分文本增量、工具调用开始、参数增量、执行结果。",
+    why: "长任务里没有流式，用户面对的就是几十秒白屏。流式事件同时也是可观测性的基础——你能看出 Agent 卡在哪一步。",
+    pitfall: "只把最终文本流式输出，工具执行阶段毫无反馈，用户以为卡死了。",
+    rel: ["ws-rpc", "jsonl", "observability"]
+  },
+  "agent": {
+    name: "agent", zh: "智能体", cat: "核心机制",
+    alias: ["Agent 基础"],
+    tagline: "能感知输入、自主决策、调用工具、并根据结果继续行动的软件系统。",
+    what: "三个要素缺一不可：目标（要完成什么）、行动能力（工具）、反馈循环（看到结果再决定下一步）。没有工具的模型只是聊天机器人；没有循环的调用只是一个函数。",
+    why: "建立这个定义，才能把「Agent 项目」和「套了个壳的问答」区分开——后者往往只有一个 prompt 和一个输入框。",
+    pitfall: "把任何调用大模型的功能都叫 Agent，简历上写十个项目，没有一个经得起追问。",
+    rel: ["agent-loop", "tool-calling", "harness"]
+  }
+};
+</script>
+<script>
+window.__T2 = {
+  "rag": {
+    name: "RAG", zh: "检索增强生成", cat: "概念与生态",
+    tagline: "先从外部知识库检索相关片段，再把片段塞进上下文，让模型基于它回答。",
+    what: "链路是切分 → 向量化 → 存储 → 按 query 检索 → 重排 → 注入上下文。工程重点往往不在模型，而在切分粒度和召回质量。",
+    why: "它解决的是「模型不知道你的私有数据」。对垂直 Agent 来说，RAG 通常是最先落地、也最容易做砸的一环。",
+    pitfall: "只做向量召回不做重排；切分太碎导致上下文断裂，答案似是而非。",
+    rel: ["memory", "context-window", "evaluation"]
+  },
+  "multi-agent": {
+    name: "Multi-Agent", zh: "多智能体", cat: "概念与生态",
+    alias: ["多智能体"],
+    tagline: "多个 Agent 按角色分工协作，共同完成一个任务。",
+    what: "常见形态：编排者 + 执行者、流水线接力、辩论式互审。真正有效的往往是「主 Agent 派子任务给子 Agent」这种层级结构，而不是平级的自由对话。",
+    why: "它解决单上下文装不下、或需要不同专业视角的问题。但通信成本和一致性是硬约束，多数业务场景一个 Agent 加好工具就够了。",
+    pitfall: "被架构图带跑，五个 Agent 互相传话，最后没人对结果负责。",
+    rel: ["subagent", "workflow", "agent-loop"]
+  },
+  "workflow": {
+    name: "Workflow", zh: "工作流", cat: "概念与生态",
+    alias: ["工作流"],
+    tagline: "把步骤预先编排好的固定流程，与「让模型自己决定下一步」相对。",
+    what: "判断标准很简单：路径是否确定。报销审批、数据日报这类路径固定的，用 workflow 又稳又便宜；路径不确定、需要临场判断的，才交给 Agent。",
+    why: "大量所谓 Agent 需求，其实用 workflow 加几个模型节点就能解决，成本和可靠性都好一个量级。分得清这两者，就是工程判断力的直接体现。",
+    pitfall: "用 Agent 去做本可以写死的流程，平白引入随机性和成本。",
+    rel: ["agent", "state-machine", "evaluation"]
+  },
+  "mcp": {
+    name: "MCP", zh: "模型上下文协议", cat: "概念与生态",
+    tagline: "一套让 Agent 以统一方式接入外部工具和数据源的开放协议。",
+    what: "服务端把能力以「工具 / 资源 / 提示模板」的形式暴露出来，客户端（Agent）动态发现并调用。好处是接一次协议，所有兼容的 Agent 都能用。",
+    why: "它把工具接入从各家自己造轮子，变成标准化插槽。Craft Agents 把 MCP 和本地文件、REST API 一起纳进统一运行时，就是把它当成来源之一，而不是特殊功能。",
+    pitfall: "装了十几个 MCP 服务全量挂载，工具列表撑爆上下文，模型反而选不准。",
+    rel: ["tool-registry", "skill", "source-management"]
+  },
+  "skill": {
+    name: "Skill", zh: "技能包", cat: "概念与生态",
+    alias: ["技能"],
+    tagline: "把「某类任务的做事方法」写成可复用的说明文档与脚本，按需加载。",
+    what: "通常包含触发条件、操作步骤、注意事项、可调用的脚本和模板。与提示词的区别在于：它是可版本化、可累积、可组合的资产，而不是一次性塞进对话的一段话。",
+    why: "Skill 是让 Agent 从「通用助手」变成「懂你这行的助手」的主要手段，也决定了团队经验能不能沉淀下来。",
+    pitfall: "把所有内容堆进一个巨型系统提示词，既超预算、又难以维护和迭代。",
+    rel: ["prompt", "tool-schema", "subagent"]
+  },
+  "prompt": {
+    name: "prompt", zh: "提示词", cat: "概念与生态",
+    alias: ["提示词"],
+    tagline: "给模型的指令文本，包括系统提示词和每一轮的用户消息、工具消息。",
+    what: "在 Agent 里，提示词不是「一句话许愿」，而是分层结构：角色与目标、可用工具说明、输出格式约束、失败处理约定、示例。",
+    why: "提示词是 harness 的一部分，应该像代码一样被管理和迭代，而不是散落在各处随手拼接。",
+    pitfall: "靠不断追加「请一定要…」来修补结构问题；提示词里塞满与当前任务无关的规则。",
+    rel: ["skill", "tool-schema", "context-window"]
+  },
+  "evaluation": {
+    name: "Evaluation", zh: "评测", cat: "概念与生态",
+    alias: ["评测"],
+    tagline: "用一批带标准答案或判定标准的样本，量化 Agent 到底行不行。",
+    what: "包括样本集、执行器、判定器（人工 / 规则 / 模型打分）和指标（成功率、时延、成本）。必须能重复跑，才能对比改动前后的差异。",
+    why: "没有评测，所有优化都是玄学。它也是把「我觉得变好了」翻译成「成功率从 62% 提到 81%」的唯一途径——而这句话直接决定简历的含金量。",
+    pitfall: "只测几个顺手的 happy path，一上真实输入就崩。",
+    rel: ["eval-set", "ablation", "observability"]
+  },
+  "eval-set": {
+    name: "eval set", zh: "评测集", cat: "概念与生态",
+    alias: ["评测集"],
+    tagline: "一小批覆盖正常、边界和诱导错误的测试样本。",
+    what: "关键是「小而准」：30~50 条精心设计的样本，比 1000 条随手抓的问题更有用。三类必含：典型任务、边界输入（空数据、超长文本）、诱导错误（让人误以为该调用某个工具）。",
+    why: "评测集是 Agent 项目的回归测试。每次换模型、改提示词、调工具粒度，都要能立刻判断是变好还是变坏。",
+    pitfall: "样本里混入了 few-shot 示例，分数虚高，上线打回原形。",
+    rel: ["evaluation", "ablation", "error-recovery"]
+  },
+  "ablation": {
+    name: "ablation study", zh: "消融实验", cat: "概念与生态",
+    alias: ["消融实验"],
+    tagline: "一次只拿掉一个机制，看指标掉多少，以此证明它真的有用。",
+    what: "比如去掉上下文裁剪，看成功率变化；去掉工具结果重排，看准确率变化。掉得越多，说明这个机制的贡献越大。",
+    why: "这是把工程决策从「感觉」变成「证据」的方法。简历里写「通过消融实验验证某机制带来 12 个点提升」，比罗列技术栈有说服力得多。",
+    pitfall: "同时改多个变量，最后说不清到底是谁起的作用。",
+    rel: ["evaluation", "eval-set", "cost-control"]
+  },
+  "fullstack-agent": {
+    name: "全栈 Agent", zh: "full-stack agent", cat: "概念与生态",
+    alias: ["全栈架构"],
+    tagline: "从 UI、会话管理、服务端、运行时到工具接入全部自己掌控的 Agent 系统。",
+    what: "不依赖某个封闭产品，而是把类型定义、业务逻辑、桌面端 / 服务端、CLI、WebUI 分层搭起来，各层之间通过契约通信。",
+    why: "只做上层应用，你调不动模型行为；只做底层，你做不出可用的产品。全栈视角是判断架构好坏的前提——你得知道每一层为什么存在。",
+    pitfall: "把「全栈」理解成什么都自己写，重复造轮子还造不完。",
+    rel: ["type-layer", "unified-runtime", "contract"]
+  },
+  "multi-provider": {
+    name: "多提供商路由", zh: "multi-provider routing", cat: "概念与生态",
+    alias: ["多后端", "多提供商"],
+    tagline: "应用层不绑定单一模型厂商，按任务、成本、可用性动态选择后端。",
+    what: "抽象出统一的 Agent 后端接口，Claude、Pi 或其他模型都藏在同一层契约后面。路由策略可以是：按任务复杂度分档、按成本上限降级、按可用性故障转移。",
+    why: "绑死单一供应商，意味着议价权为零、故障时全站不可用。Craft Agents 同时接 Claude 与 Pi 两套后端，实际可路由到 Anthropic、Google AI Studio、ChatGPT Plus（Codex）、GitHub Copilot 以及任意 OpenAI 兼容端点。",
+    pitfall: "抽象层做得太薄，换个后端仍要改业务代码，等于没抽象。",
+    rel: ["contract", "cost-control", "claude-agent-sdk"]
+  },
+  "observability": {
+    name: "observability", zh: "可观测性", cat: "概念与生态",
+    alias: ["观测", "可观测"],
+    tagline: "能看到 Agent 每一步做了什么、花了多少、错在哪。",
+    what: "三件套：结构化日志（每轮模型输入输出、每次工具调用与耗时）、链路追踪（一个 turn 内的完整调用树）、错误分类（模型错 / 工具错 / 数据错 / 业务规则错）。",
+    why: "Agent 出错时最怕「不知道为什么」。没有可观测性你只能靠猜；有它，你能精确指出是检索没召回，还是工具参数填错。",
+    pitfall: "只打 console.log 文本，线上出问题完全无法复盘。",
+    rel: ["replay", "sentry", "error-recovery"]
+  },
+  "replay": {
+    name: "replay", zh: "回放", cat: "概念与生态",
+    alias: ["回放"],
+    tagline: "用记录下来的完整事件序列，把一次历史运行原样重跑一遍。",
+    what: "需要记录每一轮的模型输入、模型输出、工具调用参数与结果。回放时不重新请求模型，而是按记录驱动，用于复现 bug 和做回归对比。",
+    why: "线上偶发问题的唯一可靠解法，也是评测体系的底座——同一批事件回放，才能公平比较不同版本的 harness。",
+    pitfall: "只记录最终答案、不记录中间过程，回放出来的是另一个故事。",
+    rel: ["observability", "jsonl", "session"]
+  },
+  "sandbox": {
+    name: "sandbox", zh: "沙箱", cat: "概念与生态",
+    alias: ["沙箱"],
+    tagline: "给 Agent 的执行能力划一块隔离区域，越界就拒绝。",
+    what: "可以是进程级（限制文件系统与网络）、容器级、或权限级（只允许读、只允许特定目录）。核心原则是：默认拒绝，显式放行。",
+    why: "模型会写出你意想不到的命令。沙箱是最后一道防线，也是你敢让 Agent 自动执行的底气。",
+    pitfall: "在宿主机上直接跑模型生成的命令，且不做任何路径校验。",
+    rel: ["permission", "hitl", "preload"]
+  },
+  "spec": {
+    name: "Spec", zh: "规格说明", cat: "工程实践",
+    alias: ["规格"],
+    tagline: "动手写代码之前，先把「要做什么、边界在哪、怎么算成功」写成文档。",
+    what: "一份可用的 spec 至少包含：业务场景、用户路径、工具契约、数据源、权限策略、失败处理、评测方式。",
+    why: "这份路线把它放在 vibe coding 之前，是因为 Agent 项目最贵的错误是「方向错了但代码已经写完」。Spec 是让人和 AI 对齐意图的最低成本方式。",
+    pitfall: "把 spec 写成愿望清单，没有可验收的标准。",
+    rel: ["plan-mode", "prd", "vibe-coding"]
+  },
+  "plan-mode": {
+    name: "Plan 模式", zh: "plan mode", cat: "工程实践",
+    alias: ["plan mode"],
+    tagline: "让 coding agent 先只读代码、只出方案，不动手改任何文件。",
+    what: "它会输出实施步骤、涉及文件、风险和待确认问题，你审完再切到执行模式。Craft Agents 与 Claude Code 都提供这个模式。",
+    why: "直接让 Agent 改代码，往往得到一堆「看起来对但结构错」的改动。先 plan 后 execute，能把返工成本压到最低。",
+    pitfall: "计划阶段不指定约束，Agent 会给你一个宏大但不落地的方案。",
+    rel: ["spec", "vibe-coding", "coding-agent"]
+  },
+  "vibe-coding": {
+    name: "vibe coding", zh: "凭感觉写码", cat: "工程实践",
+    alias: ["vibe"],
+    tagline: "用自然语言描述意图，让 AI 直接生成代码，人只做验收和方向把控。",
+    what: "在 Agent 项目里它很好用——脚手架、UI、脚本这类低判断密度的代码可以大胆交给 AI。但架构、工具契约、权限策略这些高判断密度的部分，必须先写清楚再生成。",
+    why: "效率与失控之间只隔一条线：把判断留给人和 spec，把敲键盘交给 AI。",
+    pitfall: "全流程 vibe，最后得到一堆自己讲不清为什么这么写的代码，面试时没法解释。",
+    rel: ["spec", "plan-mode", "coding-agent"]
+  },
+  "prd": {
+    name: "PRD", zh: "产品需求文档", cat: "工程实践",
+    tagline: "描述「给谁、解决什么问题、怎么算做成了」的文档。",
+    what: "在 Agent 项目里，PRD 还要额外写清：Agent 的自主边界（哪些事它能自己决定）、失败时的兜底体验、以及成本预期。",
+    why: "让 AI 帮忙初始化 PRD 是性价比很高的做法——它能逼你把模糊想法整理成可验收的条目。",
+    pitfall: "PRD 只写功能不写边界，最后 Agent 什么都想干、什么都干不好。",
+    rel: ["spec", "plan-mode", "evaluation"]
+  },
+  "type-layer": {
+    name: "类型层", zh: "type layer", cat: "工程实践",
+    alias: ["类型层与业务层"],
+    tagline: "把共享类型和核心业务单独抽成包，应用层只依赖契约。",
+    what: "@craft-agent/core 是零依赖的契约层，只放共享类型；@craft-agent/shared 是多端共用的业务层，agent、auth、sessions、sources 都在这里。桌面端、CLI、WebUI 只消费这些包，而不是各自实现一遍。注意这两个包的命名与直觉相反：core 是「最底层契约」，shared 是「共享的业务」，别按字面理解。",
+    why: "多端 Agent 最容易失控的地方就是逻辑重复。类型层是让「一次修改、多端生效」成立的物理基础，也让 AI 生成的代码有明确的落点。",
+    pitfall: "类型定义散落在各端，改一个字段要找五个地方。",
+    rel: ["contract", "fullstack-agent", "ts-esm"]
+  },
+  "contract": {
+    name: "契约", zh: "contract", cat: "工程实践",
+    tagline: "层与层之间约定的输入输出格式，双方都不越过它去直接访问内部。",
+    what: "包括类型定义、接口签名、事件格式、错误码。契约稳定，内部实现随便换；契约乱改，所有下游一起崩。",
+    why: "判断架构好坏有个直接的问题：加一个新工具或换一个模型后端，要改几个文件？答案越少，分层越健康。",
+    pitfall: "为了省事让 UI 直接读内部数据结构，等于把契约焊死在界面上。",
+    rel: ["type-layer", "multi-provider", "zod"]
+  },
+  "source-management": {
+    name: "来源管理", zh: "source management", cat: "工程实践",
+    alias: ["来源"],
+    tagline: "统一管理 Agent 能取数的所有入口：MCP、REST API、本地文件、会话工具。",
+    what: "每个来源需要标注：能提供什么能力、需要什么凭证、有什么权限限制、出错时怎么降级。",
+    why: "把来源当配置而不是散落在代码里的 if-else，才能做到「加一个数据源不改核心逻辑」。",
+    pitfall: "每个数据源单独写一套适配代码，越接越乱，最后没人敢动。",
+    rel: ["mcp", "unified-runtime", "tool-registry"]
+  },
+  "unified-runtime": {
+    name: "统一运行时", zh: "unified runtime", cat: "工程实践",
+    tagline: "工具、权限、自动化、来源都在同一层被调度，而不是散落在 UI 各处。",
+    what: "无论能力来自 MCP 还是内置函数，都进入同一条执行管线：同样的权限校验、同样的日志、同样的错误处理。",
+    why: "散落的实现意味着安全策略有漏点、观测数据不完整。统一运行时是「可审计」的前提。",
+    pitfall: "某个便捷功能在 UI 里绕过运行时直接调接口，成为权限黑洞。",
+    rel: ["source-management", "permission", "tool-registry"]
+  },
+  "cost-control": {
+    name: "成本控制", zh: "cost control", cat: "工程实践",
+    alias: ["成本分层"],
+    tagline: "让每次任务的花费可预算、可归因、可优化。",
+    what: "三件事：预算上限（单轮 / 单任务 / 单用户）、按环节归因（上下文注入 vs 工具返回 vs 输出）、降级策略（简单任务走小模型，长文本先摘要再进上下文）。",
+    why: "Agent 的成本是「输入 token × 轮次」，很容易指数级失控。成本可控是能上生产的基本条件，也是简历里能写出来的硬指标。",
+    pitfall: "上线前从没算过一条完整任务的平均成本，第一次看账单才发现不对。",
+    rel: ["context-window", "multi-provider", "token"]
+  },
+  "token": {
+    name: "token", zh: "词元", cat: "工程实践",
+    alias: ["词元"],
+    tagline: "模型处理文本的最小单位，也是计费和上下文长度的计量单位。",
+    what: "中文大致 1 个字对应 1~2 个 token（看具体分词器），英文约 4 个字符、即 0.75 个词一个 token。工具返回的 JSON、网页正文、代码，全都要按 token 计入上下文。",
+    why: "所有关于「上下文不够」「成本太高」的讨论，最终都落到 token 上。会估算 token 是 Agent 工程的基本功。",
+    pitfall: "以为「才几 MB 数据不算多」，实际是几十万 token，一次调用就烧掉大半预算。",
+    rel: ["context-window", "cost-control", "context-trimming"]
+  },
+  "coding-agent": {
+    name: "coding agent", zh: "编程 Agent", cat: "工程实践",
+    alias: ["Claude Code", "Codex"],
+    tagline: "能读写代码库、执行命令、自己验证结果的 Agent，如 Codex、Claude Code。",
+    what: "它的能力来自「文件读写 + 命令执行 + 循环」三件套。用在 Agent 开发里，最值得让它做的是：读别人的项目给出架构解释、生成脚手架、把重复改动批量落地。另外注意原文说的「开一个 coding plan」指的是订阅制的 AI 编程套餐（Claude Max/Pro、ChatGPT Plus、GitHub Copilot 之类），不是某个具体工具。",
+    why: "这份路线反复强调用它来做方案讨论和文档初始化——把 AI 当结对工程师，而不是代码打印机，效率差距非常大。",
+    pitfall: "让它一次性生成整个系统，然后自己看不懂、也讲不清为什么这么设计。",
+    rel: ["plan-mode", "vibe-coding", "spec"]
+  }
+};
+</script>
+<script>
+window.__T3 = {
+  "bun": {
+    name: "Bun", zh: "JS 运行时 / 包管理器", cat: "技术栈",
+    tagline: "集运行时、包管理、打包、测试于一体的 JavaScript 工具链。",
+    what: "相比 Node 生态，它把 npm install、tsc、jest、esbuild 的活合并到一个二进制里，启动快、配置少。",
+    why: "Agent 这类需要频繁跑脚本、频繁重启服务的场景，冷启动和依赖安装速度的差异是实打实的体感。",
+    pitfall: "生态兼容性偶有坑，遇到 Node 专属依赖要留好退路。",
+    rel: ["ts-esm", "esbuild"]
+  },
+  "ts-esm": {
+    name: "TypeScript strict ESM", zh: "严格类型 + ES 模块", cat: "技术栈",
+    alias: ["TypeScript", "ESM"],
+    tagline: "全量类型约束 + 原生 ES 模块规范，让多包仓库的依赖关系清晰可查。",
+    what: "strict 打开后，null 检查、隐式 any、函数返回值都要显式处理；ESM 则要求导入路径、扩展名、包导出都规范声明。",
+    why: "Agent 项目里到处都是「模型返回的不可信结构」，类型系统是第一道防线。ESM 则让多端共享包不会出现循环依赖和解析歧义。",
+    pitfall: "用 any 赶进度，最后所有校验都退化成运行时崩溃。",
+    rel: ["zod", "type-layer", "bun"]
+  },
+  "electron": {
+    name: "Electron", zh: "桌面应用框架", cat: "技术栈",
+    tagline: "用 Web 技术写桌面应用：主进程管系统能力，渲染进程管界面。",
+    what: "三个角色：主进程（Node 权限，管窗口、文件、系统调用）、预加载脚本（唯一的安全桥梁）、渲染进程（浏览器环境，跑 React）。",
+    why: "Agent 需要读写本地文件、执行命令，这些能力必须留在主进程，再通过预加载脚本按白名单暴露给界面——这正是权限边界的物理实现。",
+    pitfall: "在渲染进程里开 nodeIntegration，等于把系统权限直接交给一个网页。",
+    rel: ["preload", "react", "sandbox"]
+  },
+  "preload": {
+    name: "preload script", zh: "预加载脚本", cat: "技术栈",
+    alias: ["预加载"],
+    tagline: "主进程和渲染进程之间唯一的受控通道。",
+    what: "在页面加载前运行，通过 contextBridge 只暴露明确列出的方法，而不是把整个 Node API 丢过去。",
+    why: "Agent 桌面端的安全模型就建立在这里。你暴露了 readFile，Agent 就能读全盘；只暴露 readProjectFile，攻击面就小得多。",
+    pitfall: "用 contextBridge 暴露整个 ipcRenderer，等于没做任何隔离。",
+    rel: ["electron", "permission", "sandbox"]
+  },
+  "esbuild": {
+    name: "esbuild", zh: "打包器", cat: "技术栈",
+    tagline: "用 Go 写的极速打包工具，增量构建常在毫秒级完成。",
+    what: "支持 TypeScript / JSX 转译、tree-shaking、代码分割。在 Electron 项目里常用来分别打包主进程和渲染进程。",
+    why: "Agent 项目迭代频繁，构建慢会直接毁掉开发体感；它让「改一行马上看到效果」成为默认体验。",
+    pitfall: "只当它是 webpack 的替代品，忽略它对装饰器等特性的限制。",
+    rel: ["electron", "bun"]
+  },
+  "react": {
+    name: "React", zh: "UI 框架", cat: "技术栈",
+    tagline: "组件化构建界面的主流方案。",
+    what: "在 Agent 应用里主要处理：消息流的增量渲染、工具调用状态、会话列表、设置面板。",
+    why: "Agent 的 UI 难点是「流式增量 + 多状态并发」，组件状态管理得好会很清爽，管理不好就是满屏闪烁和错位。",
+    pitfall: "把服务端状态和 UI 状态混在一起，刷新就丢，还查不出原因。",
+    rel: ["jotai", "tailwind", "electron"]
+  },
+  "tailwind": {
+    name: "Tailwind CSS", zh: "原子化 CSS 框架", cat: "技术栈",
+    tagline: "用工具类直接写样式，不用在模板和样式文件之间来回切。",
+    what: "每个类只做一件事（间距、颜色、字号），组合起来就是设计。",
+    why: "AI 生成界面时这类写法最不容易跑偏——它不需要理解你的 CSS 架构，只要照着原子类拼装。",
+    pitfall: "类名长到无法阅读且大量重复，最后还是要靠组件封装收口。",
+    rel: ["react", "radix-ui"]
+  },
+  "jotai": {
+    name: "Jotai", zh: "原子化状态管理", cat: "技术栈",
+    tagline: "以「原子」为单位管理状态，按需订阅，避免整页重渲染。",
+    what: "相比单一 store，它把状态拆成最小的原子，组件只订阅自己用到的那部分。",
+    why: "Agent 界面里高频变化的是流式文本和工具状态，用原子化方案可以避免整页跟着重绘。",
+    pitfall: "原子拆得过细，状态之间的依赖关系变得难以追踪。",
+    rel: ["react", "session"]
+  },
+  "radix-ui": {
+    name: "Radix UI", zh: "无样式组件库", cat: "技术栈",
+    alias: ["Radix"],
+    tagline: "提供无障碍、可组合的交互原语（弹窗、下拉、标签页），样式由你自己定。",
+    what: "它处理了焦点管理、键盘导航、屏幕阅读器语义这些容易做错但又必须做对的细节。",
+    why: "Agent 的确认弹窗、权限对话框都涉及焦点陷阱，自己实现很容易出无障碍问题。",
+    pitfall: "以为它自带样式，结果还要自己补一整套设计系统。",
+    rel: ["tailwind", "react"]
+  },
+  "zod": {
+    name: "Zod", zh: "运行时类型校验", cat: "技术栈",
+    tagline: "在运行时校验数据结构，并能从 schema 自动推导 TypeScript 类型。",
+    what: "常用于：校验模型返回的 tool call 参数、校验工具返回的外部数据、校验配置文件。",
+    why: "类型系统只在编译期起作用，而 Agent 面对的输入全是运行时的不可信数据。Zod 是「编译期类型 + 运行时校验」唯一的交集。",
+    pitfall: "只写 schema 不处理校验失败分支，错误直接冒到顶层。",
+    rel: ["tool-schema", "contract", "ts-esm"]
+  },
+  "sentry": {
+    name: "Sentry", zh: "错误监控", cat: "技术栈",
+    tagline: "收集线上异常、堆栈和性能数据，把「用户说不好用」变成具体报错。",
+    what: "在 Agent 场景要额外上报：哪一轮、哪个工具、什么输入、花了多少 token。",
+    why: "Agent 的失败往往是「静默地给了一个错误答案」而不是崩溃，必须主动埋点才能发现。",
+    pitfall: "只上报未捕获异常，逻辑错误永远看不见。",
+    rel: ["observability", "replay"]
+  },
+  "jsonl": {
+    name: "JSONL", zh: "按行 JSON", cat: "技术栈",
+    tagline: "一行一个 JSON 对象，可流式追加、可逐条读取。",
+    what: "会话历史和事件日志最常用的落盘格式。出问题可以直接 grep 某一行，不像大 JSON 数组那样必须整体解析。",
+    why: "Agent 的事件流天然是追加型的，JSONL 与它天然契合，也方便做回放。",
+    pitfall: "用一个大 JSON 文件存整段会话，写一半崩溃就全丢了。",
+    rel: ["replay", "session", "ws-rpc"]
+  },
+  "ws-rpc": {
+    name: "WebSocket RPC", zh: "长连接远程调用", cat: "技术栈",
+    alias: ["WebSocket"],
+    tagline: "基于 WebSocket 的双向调用，服务端可以主动推送事件。",
+    what: "Agent 需要服务端把「模型正在想」「工具执行中」「结果到了」实时推给前端，普通 HTTP 的请求-响应做不到。",
+    why: "它决定了跨端体验：桌面端、WebUI、CLI 都能订阅同一路事件流。",
+    pitfall: "自己造轮子拼消息格式，最后协议混乱、无法扩展。",
+    rel: ["streaming", "jsonl", "electron"]
+  },
+  "claude-agent-sdk": {
+    name: "Claude Agent SDK", zh: "Claude Agent 开发套件", cat: "技术栈",
+    tagline: "官方提供的、把 Claude 封装成可编程 Agent 的 SDK。",
+    what: "提供会话管理、工具调用协议、权限确认回调、子 Agent 等能力，省掉自己实现 agent loop 的成本。",
+    why: "适合快速验证想法，但也意味着你的架构绑定了它的抽象边界——这正是要做多后端抽象的原因。",
+    pitfall: "业务逻辑写进 SDK 的回调里，换后端时全部推倒重写。",
+    rel: ["pi-agent-sdk", "multi-provider", "agent-loop"]
+  },
+  "pi-agent-sdk": {
+    name: "Pi Coding Agent", zh: "Pi 编程 Agent 后端", cat: "技术栈",
+    alias: ["Pi Agent SDK"],
+    tagline: "另一套可插拔的 Agent 后端实现，用来验证多后端抽象是否真的成立。",
+    what: "与 Claude 后端并行接入，共用同一套消息流和工具契约。",
+    why: "同时接两个后端，才知道哪些抽象是真通用、哪些只是恰好在某家 SDK 里成立。",
+    pitfall: "只接了一家就说自己做了抽象，换个后端立刻暴露问题。",
+    rel: ["claude-agent-sdk", "multi-provider", "contract"]
+  },
+  "mcp-sdk": {
+    name: "@modelcontextprotocol/sdk", zh: "MCP 官方 SDK", cat: "技术栈",
+    tagline: "实现 MCP 客户端与服务端的官方库。",
+    what: "负责协议握手、能力协商、工具列表拉取、调用转发，以及传输层（stdio / SSE / HTTP）。",
+    why: "自己实现协议细节容易在版本升级时崩，官方 SDK 至少保证握手和消息格式是对的。",
+    pitfall: "直接透传远端返回的任意结构，不做校验就交给模型。",
+    rel: ["mcp", "tool-registry", "zod"]
+  }
+};
+</script>
+<!-- terms-data-end -->
+
+<script>
+(function(){
+  var TERMS = Object.assign({}, window.__T1 || {}, window.__T2 || {}, window.__T3 || {});
+  var ids = Object.keys(TERMS);
+  if(!ids.length) return;
+
+  /* ---------- 1. 构建匹配规则（长词优先） ---------- */
+  function esc(s){ return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  var rules = [];
+  ids.forEach(function(id){
+    var t = TERMS[id];
+    var words = [t.name].concat(t.alias || []);
+    words.forEach(function(w){
+      if(!w || w.length < 2) return;
+      var pre  = /^[A-Za-z0-9@]/.test(w)  ? '(?<![A-Za-z0-9_@-])' : '';
+      var post = /[A-Za-z0-9]$/.test(w)  ? '(?![A-Za-z0-9_-])'   : '';
+      var re;
+      try{ re = new RegExp(pre + esc(w) + post, 'g'); }
+      catch(err){ re = new RegExp(esc(w), 'g'); }
+      rules.push({ id: id, len: w.length, re: re });
+    });
+  });
+  rules.sort(function(a, b){ return b.len - a.len; });
+
+  var SKIP = 'script,style,code,pre,a,button,.term-overlay,.term-hint,.term-probe';
+
+  /* ---------- 2. 给一段文本打标注 ---------- */
+  function annotate(text){
+    var hits = [], i, j, m, r;
+    for(i = 0; i < rules.length; i++){
+      r = rules[i];
+      r.re.lastIndex = 0;
+      while((m = r.re.exec(text)) !== null){
+        if(m[0].length === 0){ r.re.lastIndex++; continue; }
+        hits.push({ s: m.index, e: m.index + m[0].length, id: r.id, len: m[0].length, w: m[0] });
+      }
+    }
+    if(!hits.length) return null;
+    hits.sort(function(a, b){ return a.s - b.s || b.len - a.len; });
+
+    var picked = [], last = 0;
+    for(j = 0; j < hits.length; j++){
+      if(hits[j].s >= last){ picked.push(hits[j]); last = hits[j].e; }
+    }
+    if(!picked.length) return null;
+
+    var frag = document.createDocumentFragment(), cur = 0;
+    picked.forEach(function(h){
+      if(h.s > cur) frag.appendChild(document.createTextNode(text.slice(cur, h.s)));
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 't';
+      b.setAttribute('data-t', h.id);
+      b.setAttribute('aria-haspopup', 'dialog');
+      b.title = (TERMS[h.id].zh || '') + ' · 点击查看';
+      b.textContent = h.w;
+      frag.appendChild(b);
+      cur = h.e;
+    });
+    if(cur < text.length) frag.appendChild(document.createTextNode(text.slice(cur)));
+    return frag;
+  }
+
+  /* ---------- 3. 遍历正文 ---------- */
+  function scan(root){
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    var nodes = [], n;
+    while((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node){
+      var p = node.parentElement;
+      if(!p || !node.nodeValue.trim()) return;
+      if(p.closest(SKIP)) return;
+      var frag = annotate(node.nodeValue);
+      if(frag) node.parentNode.replaceChild(frag, node);
+    });
+  }
+  var main = document.querySelector('main');
+  if(main) scan(main);
+
+  /* ---------- 4. 面板交互（栈式下钻 + 逐级返回） ---------- */
+  var overlay   = document.getElementById('termOverlay'),
+      panelBody = document.getElementById('tpBody'),
+      tpCat     = document.getElementById('tpCat'),
+      backBtn   = document.getElementById('tpBack'),
+      backText  = document.getElementById('tpBackText'),
+      closeBtn  = document.getElementById('tpClose'),
+      hint      = document.getElementById('termHint');
+
+  var stack = [], isOpen = false, lastFocus = null;
+
+  function escHtml(s){
+    return String(s).replace(/[&<>"]/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c];
+    });
+  }
+
+  function render(id){
+    var t = TERMS[id];
+    if(!t) return;
+
+    tpCat.textContent = t.cat || '术语';
+
+    var relHtml = '';
+    if(t.rel && t.rel.length){
+      var chips = t.rel.filter(function(r){ return TERMS[r]; }).map(function(r){
+        return '<button class="tp-chip" type="button" data-t="' + r + '">' +
+               escHtml(TERMS[r].name) + '<span class="arr">›</span></button>';
+      }).join('');
+      if(chips){
+        relHtml = '<div class="tp-rel"><h4>相关术语 · 可继续下钻</h4><div class="tp-chips">' + chips + '</div></div>';
+      }
+    }
+
+    panelBody.innerHTML =
+      '<div class="tp-name" id="tpName">' + escHtml(t.name) + '</div>' +
+      (t.zh ? '<div class="tp-zh">' + escHtml(t.zh) + '</div>' : '') +
+      (t.tagline ? '<div class="tp-tagline">' + t.tagline + '</div>' : '') +
+      (t.what ? '<div class="tp-sec"><h4>是什么</h4><p>' + t.what + '</p></div>' : '') +
+      (t.why ? '<div class="tp-sec"><h4>为什么重要</h4><p>' + t.why + '</p></div>' : '') +
+      (t.pitfall ? '<div class="tp-sec pitfall"><h4>常见误区</h4><p>' + t.pitfall + '</p></div>' : '') +
+      relHtml;
+
+    panelBody.scrollTop = 0;
+
+    if(stack.length > 1){
+      var prev = TERMS[stack[stack.length - 2]];
+      backText.textContent = '返回 · ' + (prev ? prev.name : '上一页');
+    } else {
+      backText.textContent = '关闭';
+    }
+  }
+
+  function openTerm(id, fromInline, originEl){
+    if(!TERMS[id]) return;
+    if(fromInline) stack = [];
+    if(stack[stack.length - 1] === id && isOpen) return;
+    stack.push(id);
+
+    if(!isOpen){
+      lastFocus = document.activeElement;
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      isOpen = true;
+    }
+    render(id);
+
+    document.querySelectorAll('.t.is-open').forEach(function(el){ el.classList.remove('is-open'); });
+    if(originEl && originEl.classList.contains('t')) originEl.classList.add('is-open');
+
+    hideHint();
+    try{ closeBtn.focus({ preventScroll: true }); }catch(err){ closeBtn.focus(); }
+  }
+
+  function closeTerm(){
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    isOpen = false;
+    stack = [];
+    document.querySelectorAll('.t.is-open').forEach(function(el){ el.classList.remove('is-open'); });
+    if(lastFocus && lastFocus.focus){
+      try{ lastFocus.focus({ preventScroll: true }); }catch(err){ lastFocus.focus(); }
+    }
+  }
+
+  function goBack(){
+    if(stack.length > 1){
+      stack.pop();
+      render(stack[stack.length - 1]);
+    } else {
+      closeTerm();
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('.t, .tp-chip') : null;
+    if(!el) return;
+    var id = el.getAttribute('data-t');
+    if(!id || !TERMS[id]) return;
+    e.preventDefault();
+    if(el.classList.contains('tp-chip')) openTerm(id, false, null);
+    else openTerm(id, true, el);
+  });
+
+  overlay.addEventListener('click', function(e){
+    if(e.target === overlay) closeTerm();
+  });
+
+  backBtn.addEventListener('click', goBack);
+  closeBtn.addEventListener('click', closeTerm);
+
+  document.addEventListener('keydown', function(e){
+    if(!isOpen) return;
+    if(e.key === 'Escape'){ e.preventDefault(); goBack(); }
+  });
+
+  /* ---------- 5. 首次提示 ---------- */
+  var hintTimer = null;
+  function hideHint(){
+    if(!hint || !hint.classList.contains('show')) return;
+    hint.classList.remove('show');
+    clearTimeout(hintTimer);
+  }
+  setTimeout(function(){
+    if(!isOpen && hint){ hint.classList.add('show'); }
+    hintTimer = setTimeout(hideHint, 5600);
+  }, 1400);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,41 @@
+diff --git a/dist/utils/feishu.js b/dist/utils/feishu.js
+index b22f8f46..815fa66f 100644
+--- a/dist/utils/feishu.js
++++ b/dist/utils/feishu.js
+@@ -221,6 +221,19 @@ const getChildren = ({ block, blocks, pageTitle }) => {
+     }
+     return '';
+ };
++/**
++ * 文件块（附件）：输出占位注释，由 scripts/sync-feishu-files.js 后处理下载并替换成链接
++ */
++const getFileValue = ({ block }) => {
++    var _a, _b;
++    const name = (_a = block === null || block === void 0 ? void 0 : block.file) === null || _a === void 0 ? void 0 : _a.name;
++    const token = (_b = block === null || block === void 0 ? void 0 : block.file) === null || _b === void 0 ? void 0 : _b.token;
++    if (!token || !name) {
++        return '';
++    }
++    const cleanName = String(name).replace(/\|/g, '_').replace(/\r?\n/g, ' ');
++    return `<!-- feishu-file:${token}|${cleanName} -->`;
++};
+ const transform = {
+     [1 /* IBlockType.page */]: _unsupported(1 /* IBlockType.page */),
+     [2 /* IBlockType.text */]: getTextValue,
+@@ -245,7 +258,7 @@ const transform = {
+     [20 /* IBlockType.chat_card */]: _unsupported(20 /* IBlockType.chat_card */),
+     [21 /* IBlockType.diagram */]: _unsupported(21 /* IBlockType.diagram */),
+     [22 /* IBlockType.divider */]: getDividingValue,
+-    [23 /* IBlockType.file */]: _unsupported(23 /* IBlockType.file */),
++    [23 /* IBlockType.file */]: getFileValue,
+     [24 /* IBlockType.grid */]: _unsupported(24 /* IBlockType.grid */),
+     [25 /* IBlockType.grid_column */]: _unsupported(25 /* IBlockType.grid_column */),
+     [26 /* IBlockType.iframe */]: _unsupported(26 /* IBlockType.iframe */),
+@@ -271,6 +284,7 @@ exports.getBulletValue = getBulletValue;
+ exports.getChildren = getChildren;
+ exports.getCodeValue = getCodeValue;
+ exports.getDividingValue = getDividingValue;
++exports.getFileValue = getFileValue;
+ exports.getMediaValue = getMediaValue;
+ exports.getOrderedValue = getOrderedValue;
+ exports.getQuoteValue = getQuoteValue;

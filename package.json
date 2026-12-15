@@ -13,7 +13,12 @@
     "update-frontmatter-yuque": "node scripts/updateFrontMatter.js ./src/yuque",
     "update-frontmatter-feishu": "node scripts/updateFrontMatter.js ./src/feishu",
     "sync-yuque": "node scripts/sync-yuque.js",
-    "sync-feishu": "node scripts/sync-feishu.js"
+    "sync-feishu": "node scripts/sync-feishu.js",
+    "sync-feishu-files": "node scripts/sync-feishu-files.js",
+    "sync-feishu-reconcile": "node scripts/reconcile-feishu-paths.js",
+    "fix-feishu-frontmatter": "node scripts/fix-feishu-frontmatter.js",
+    "post-fix-feishu": "node scripts/post-fix-feishu.js",
+    "patch-deps": "node scripts/patch-deps.js"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.3.0",
