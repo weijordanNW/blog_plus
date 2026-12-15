@@ -2790,11 +2790,11 @@
     {
       "id": "RCmJdR54hoLxo0xFtBCc69kdneY",
       "doc_id": "RCmJdR54hoLxo0xFtBCc69kdneY",
-      "updated": 1795998915000,
+      "updated": 1797377629000,
       "properties": {
         "title": "面试问题速览",
         "date": "2026-11-30 08:32:53",
-        "updated": "2026-11-30 08:35:15"
+        "updated": "2026-12-16 07:33:49"
       },
       "catalog": [
         {
@@ -17697,6 +17697,37 @@
       "realName": "Oil Studio",
       "relativePath": "\\飞书知识库\\oil 系列\\Oil Studio.md",
       "docPath": "src\\feishu\\飞书知识库\\oil 系列"
+    },
+    {
+      "id": "TdGTdQhsQoHaZ0xK8LecqM11nyc",
+      "doc_id": "TdGTdQhsQoHaZ0xK8LecqM11nyc",
+      "updated": 1797375286000,
+      "properties": {
+        "title": "简历生成 Skill 的设计与应用",
+        "date": "2026-12-16 06:53:17",
+        "updated": "2026-12-16 06:54:46"
+      },
+      "catalog": [
+        {
+          "title": "飞书知识库",
+          "doc_id": "QVf7dvUb8oFt74x61RzcaFsmnPg"
+        },
+        {
+          "title": "大模型学习",
+          "doc_id": "ZPJudAqY4oE6thxHBf4cwNoWnTc"
+        },
+        {
+          "title": "视频内容总结",
+          "doc_id": "WmtbdccUjo2tfFx8aDfcZQ1bncb"
+        },
+        {
+          "title": "RAG 项目",
+          "doc_id": "BIHFdeB6LorcAZxswErcU15Fns8"
+        }
+      ],
+      "realName": "简历生成 Skill 的设计与应用",
+      "relativePath": "\\飞书知识库\\大模型学习\\视频内容总结\\RAG 项目\\简历生成 Skill 的设计与应用.md",
+      "docPath": "src\\feishu\\飞书知识库\\大模型学习\\视频内容总结\\RAG 项目"
     }
   ],
   "catalog": [
@@ -20302,8 +20333,8 @@
       "id": "RCmJdR54hoLxo0xFtBCc69kdneY",
       "title": "面试问题速览",
       "createdAt": 1795998773000,
-      "updated": 1795998915000,
-      "updatedAt": 1795998915000,
+      "updated": 1797377629000,
+      "updatedAt": 1797377629000,
       "catalog": [
         {
           "title": "飞书知识库",
@@ -20627,6 +20658,35 @@
       ],
       "has_child": false,
       "node_token": "Ad0KwthwliAOO9ks7rccD0CVnIe",
+      "parent_node_token": "ZRK8wMZknioFXtkyGaicFzjYniy"
+    },
+    {
+      "doc_id": "TdGTdQhsQoHaZ0xK8LecqM11nyc",
+      "id": "TdGTdQhsQoHaZ0xK8LecqM11nyc",
+      "title": "简历生成 Skill 的设计与应用",
+      "createdAt": 1797375197000,
+      "updated": 1797375286000,
+      "updatedAt": 1797375286000,
+      "catalog": [
+        {
+          "title": "飞书知识库",
+          "doc_id": "QVf7dvUb8oFt74x61RzcaFsmnPg"
+        },
+        {
+          "title": "大模型学习",
+          "doc_id": "ZPJudAqY4oE6thxHBf4cwNoWnTc"
+        },
+        {
+          "title": "视频内容总结",
+          "doc_id": "WmtbdccUjo2tfFx8aDfcZQ1bncb"
+        },
+        {
+          "title": "RAG 项目",
+          "doc_id": "BIHFdeB6LorcAZxswErcU15Fns8"
+        }
+      ],
+      "has_child": false,
+      "node_token": "Lmd1wSuncivfWvkIXDZcQnvqntj",
       "parent_node_token": "ZRK8wMZknioFXtkyGaicFzjYniy"
     },
     {
