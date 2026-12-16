@@ -1,12 +1,78 @@
 diff --git a/dist/api.js b/dist/api.js
-index dee038c2b5e10f4eb42640017e4701c0d2c87efe..a2b7dc155abbe29ae42ade3965eccc32bde0b3b2 100644
+index dee038c2b5e10f4eb42640017e4701c0d2c87efe..ae1269b6d74a1a043d214c96e79e4aa21e21819c 100644
 --- a/dist/api.js
 +++ b/dist/api.js
-@@ -224,7 +224,7 @@ class FeiShuClient {
+@@ -105,20 +105,50 @@ class FeiShuClient {
+     getResourceItem(file_token) {
+         return tslib_es6.__awaiter(this, void 0, void 0, function* () {
+             yield this.initPromise;
+-            // https://open.feishu.cn/document/server-docs/docs/drive-v1/media/download
+-            const url = `${this.config.baseUrl}/drive/v1/medias/${file_token}/download`;
+-            const res = yield shared.request(url, {
+-                dataType: 'buffer',
+-                headers: {
+-                    Authorization: `Bearer ${this.tenantAccessToken}`,
+-                },
+-            });
+-            const type = res.headers['content-type'].split('/')[1];
+-            return {
+-                buffer: res.data,
+-                type,
+-                name: file_token + '.' + type,
+-            };
++            // 优先按普通图片/文件下载：https://open.feishu.cn/document/server-docs/docs/drive-v1/media/download
++            try {
++                const url = `${this.config.baseUrl}/drive/v1/medias/${file_token}/download`;
++                const res = yield shared.request(url, {
++                    dataType: 'buffer',
++                    headers: {
++                        Authorization: `Bearer ${this.tenantAccessToken}`,
++                    },
++                });
++                const type = res.headers['content-type'].split('/')[1];
++                return {
++                    buffer: res.data,
++                    type,
++                    name: file_token + '.' + type,
++                };
++            }
++            catch (err) {
++                // 画板（白板）token 无法通过 drive medias 下载，回退到画板导出为图片接口
++                // https://open.feishu.cn/document/server-docs/docs/board-v1/whiteboard/download_as_image
++                const boardUrl = `${this.config.baseUrl}/board/v1/whiteboards/${file_token}/download_as_image`;
++                const boardRes = yield shared.request(boardUrl, {
++                    dataType: 'buffer',
++                    headers: {
++                        Authorization: `Bearer ${this.tenantAccessToken}`,
++                    },
++                });
++                const boardType = boardRes.headers['content-type'].split('/')[1];
++                // 画板导出的是整块正方形画布，内容居中，四周留白极多，这里自动裁掉纯白边距
++                let boardBuffer = boardRes.data;
++                try {
++                    const sharp = require('sharp');
++                    const pipeline = sharp(boardBuffer).trim({ background: '#ffffff', threshold: 12 });
++                    // 画板多为含文字的线图，JPEG 质量给高一些避免文字边缘出现伪影
++                    boardBuffer = yield (/jpe?g/i.test(boardType) ? pipeline.jpeg({ quality: 90 }) : pipeline).toBuffer();
++                }
++                catch (trimErr) {
++                    // sharp 不可用或裁剪失败时沿用原图，不阻断同步
++                }
++                return {
++                    buffer: boardBuffer,
++                    type: boardType,
++                    name: file_token + '.' + boardType,
++                };
++            }
+         });
+     }
+     /**
+@@ -224,7 +254,8 @@ class FeiShuClient {
                  });
                  result.push(...res.items);
                  if (res.has_more) {
 -                    yield getData(parent_node_token, res.page_token, result);
++                    // 分页必须沿用当前节点作为父节点，否则超过 50 个子节点时会查错父节点导致报错或静默丢文档
 +                    yield getData(nodeToken, res.page_token, result);
                  }
                  for (const item of result) {

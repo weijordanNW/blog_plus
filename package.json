@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "commonjs",
   "scripts": {
-    "build": "node -e \"require('fs').rmSync('src/.vuepress/.temp',{recursive:true,force:true});require('fs').rmSync('src/.vuepress/.cache',{recursive:true,force:true})\" && vuepress-vite build src",
+    "build": "node -e \"require('fs').rmSync('src/.vuepress/.temp',{recursive:true,force:true});require('fs').rmSync('src/.vuepress/.cache',{recursive:true,force:true})\" && vuepress-vite build src && node -e \"require('fs').copyFileSync('.nojekyll','src/.vuepress/dist/.nojekyll')\"",
     "clean-dev": "vuepress-vite dev src --clean-cache",
     "dev": "vuepress-vite dev src",
     "update-package": "pnpm dlx vp-update",
@@ -18,7 +18,12 @@
     "sync-feishu-reconcile": "node scripts/reconcile-feishu-paths.js",
     "fix-feishu-frontmatter": "node scripts/fix-feishu-frontmatter.js",
     "post-fix-feishu": "node scripts/post-fix-feishu.js",
-    "patch-deps": "node scripts/patch-deps.js"
+    "patch-deps": "node scripts/patch-deps.js",
+    "audit-images": "node scripts/audit-images.js",
+    "compress-images": "node scripts/compress-images.js",
+    "deploy:status": "node scripts/deploy-toggle.js status",
+    "deploy:on": "node scripts/deploy-toggle.js on",
+    "deploy:off": "node scripts/deploy-toggle.js off"
   },
   "devDependencies": {
     "@commitlint/cli": "^19.3.0",
@@ -38,9 +43,11 @@
     "cz-git": "^1.9.2",
     "echarts": "^5.5.0",
     "flowchart.ts": "^2.0.0",
+    "gray-matter": "^4.0.3",
     "katex": "^0.16.10",
     "mermaid": "^10.9.1",
     "reveal.js": "^5.1.0",
+    "sharp": "^0.34.5",
     "vite": "5.2.11",
     "vue": "^3.4.27",
     "vue-router": "^4.3.2",
@@ -59,6 +66,9 @@
     "vuepress-plugin-oh-my-live2d": "0.19.3"
   },
   "packageManager": "pnpm@9.1.2",
+  "engines": {
+    "node": "24.x"
+  },
   "pnpm": {
     "peerDependencyRules": {
       "ignoreMissing": [
@@ -66,6 +76,10 @@
         "react",
         "react-dom"
       ]
+    },
+    "patchedDependencies": {
+      "@feishux/api@0.3.3": "patches/@feishux__api@0.3.3.patch",
+      "@feishux/doc-to-md@0.3.3": "patches/@feishux__doc-to-md@0.3.3.patch"
     }
   },
   "config": {

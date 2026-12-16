@@ -15,6 +15,15 @@ import { PopperShape } from "@moefy-canvas/theme-popper";
 import { hitokotoPlugin } from "./plugins/vuepress-plugin-hitokoto";
 import { googleAnalyticsPlugin } from "@vuepress/plugin-google-analytics";
 import metingPlugin from "vuepress-plugin-meting2";
+import {
+  devProxy,
+  docSearch,
+  googleAnalytics,
+  imageProxy,
+  live2dModels,
+  meting,
+  siteMeta,
+} from "./data/siteLinks.js";
 
 const __dirname = getDirname(import.meta.url);
 export default defineUserConfig({
@@ -24,8 +33,8 @@ export default defineUserConfig({
   locales: {
     "/": {
       lang: "zh-CN",
-      title: "Mr.子冥",
-      description: "Mr.子冥的博客",
+      title: siteMeta.blogName,
+      description: siteMeta.blogDescription,
     },
   },
   alias: {
@@ -46,24 +55,73 @@ export default defineUserConfig({
       server: {
         proxy: {
           "/bing": {
-            target: "https://cn.bing.com",
+            target: devProxy.bingTarget,
             changeOrigin: true,
             rewrite: (path) => path.replace(/^\/bing/, ""),
+          },
+          // 本地开发时同样把 /gh/ 图片代理回源，保证 dev 环境图片可见
+          [imageProxy.route]: {
+            target: imageProxy.upstreamOrigin,
+            changeOrigin: true,
+            rewrite: (path) => path.replace(/^\/gh/, ""),
           },
         },
       }
     },
-    // vuePluginOptions: {},
+    // 关闭绝对路径静态资源转换，避免 Vite 把 /gh/ 代理路径当作本地文件去解析
+    vuePluginOptions: {
+      template: {
+        transformAssetUrls: {
+          includeAbsolute: false,
+        },
+      },
+    },
   }),
+
+  // 构建期把 raw.githubusercontent.com 的图片地址改写为同域 /gh/ 代理路径，
+  // 规避国内网络对 raw.githubusercontent.com 的阻断；原文不被修改，重新同步后依然生效。
+  // 渲染层（Markdown 图片 + 内嵌 HTML img）：
+  extendsMarkdown: (md) => {
+    const { sourcePrefix, route } = imageProxy;
+    const rewrite = (value?: string | null) =>
+      value && value.startsWith(sourcePrefix)
+        ? value.replace(sourcePrefix, route)
+        : value;
+
+    md.core.ruler.push("rewrite-github-raw-images", (state) => {
+      const walk = (tokens: typeof state.tokens) => {
+        for (const token of tokens) {
+          if (token.type === "image") {
+            const src = token.attrGet("src");
+            const next = rewrite(src);
+            if (next !== src) token.attrSet("src", next as string);
+          } else if (token.type === "html_block" || token.type === "html_inline") {
+            token.content = token.content.split(sourcePrefix).join(route);
+          }
+          if (token.children) walk(token.children);
+        }
+      };
+      walk(state.tokens);
+      return true;
+    });
+  },
+
+  // SEO 插件的 og:image（以及 RSS 内容）取自 page.content，且必须是绝对地址，
+  // 这里改写为博客对外域名下的同域反代地址，避免分享缩略图仍指向被墙域名：
+  extendsPage: (page) => {
+    page.content = page.content
+      .split(imageProxy.sourcePrefix)
+      .join(`${imageProxy.publicOrigin}${imageProxy.route}`);
+  },
   plugins: [
     metingPlugin({
       metingOptions: {
         global: true,
         server: "tencent",
         // api: "https://api.injahow.cn/meting/?server=:server&type=:type&id=:id&auth=:auth&r=:r",
-        api: "https://api.injahow.cn/meting/?type=playlist&id=2619366284",
+        api: meting.api,
         type: "playlist",
-        mid: "851947617",
+        mid: meting.mid,
         aplayerOptions: {
           lrcDisplay: 'hide'
         }
@@ -98,14 +156,14 @@ export default defineUserConfig({
     // 谷歌统计
     googleAnalyticsPlugin({
       // 配置项
-      id: "G-R1WPVQFH8L",
-      debug: true,
+      id: googleAnalytics.id,
+      debug: false,
     }),
-    // 搜索插件
+    // 搜索插件，维护来源：data/siteLinks.ts；索引内容由 Algolia 远程爬虫更新
     docsearchPlugin({
-      appId: "0DW62MPRT9",
-      apiKey: "ea2478e10022c973bbae2eb240f90c8a",
-      indexName: "weijordan",
+      appId: docSearch.appId,
+      apiKey: docSearch.apiKey,
+      indexName: docSearch.indexName,
       locales: {
         "/": {
           placeholder: "搜索内容",
@@ -155,7 +213,7 @@ export default defineUserConfig({
       models: [
         {
           scale: 0.04,
-          path: "https://cdn.jsdelivr.net/gh/oragekk/blog-assets/live2D/sipeibojue_5/sipeibojue_5.model3.json",
+          path: live2dModels.sipeibojue,
           position: [0, 70],
           stageStyle: {
             height: 350
@@ -163,7 +221,7 @@ export default defineUserConfig({
         },
         {
           scale: 0.04,
-          path: "https://cdn.jsdelivr.net/gh/oragekk/blog-assets/live2D/lafei_4/lafei_4.model3.json",
+          path: live2dModels.lafei,
           position: [0, 80],
           stageStyle: {
             height: 360
@@ -171,7 +229,7 @@ export default defineUserConfig({
         },
         {
           scale: 0.1,
-          path: "https://cdn.jsdelivr.net/gh/oragekk/blog-assets/live2D/z46_2/z46_2.model3.json",
+          path: live2dModels.z46,
           position: [0, 60],
           stageStyle: {
             height: 330
