@@ -22,6 +22,13 @@ const PUBLIC_DIR = path.join(rootDir, 'src', '.vuepress', 'public', 'feishu-file
 
 const PLACEHOLDER_RE = /<!--\s*feishu-file:([^|\s]+)\|([\s\S]*?)\s*-->/g;
 
+// GitHub 单文件限制 100MB，超限附件不入库，改为外部地址下载（GitHub Release 资源）
+const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
+const EXTERNAL_ATTACHMENTS = {
+  '晓刘Codex账号切换器-全平台.zip':
+    'https://github.com/weijordanNW/blog_plus/releases/download/assets-codex-switcher/%E6%99%93%E5%88%98Codex%E8%B4%A6%E5%8F%B7%E5%88%87%E6%8D%A2%E5%99%A8-%E5%85%A8%E5%B9%B3%E5%8F%B0.zip',
+};
+
 function loadEnv() {
   const envPath = path.join(rootDir, '.elog.env');
   const env = {};
@@ -49,6 +56,10 @@ async function download(token, fileToken) {
   const url = `https://open.feishu.cn/open-apis/drive/v1/medias/${fileToken}/download`;
   const r = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
   if (!r.ok) throw new Error(`下载 ${fileToken} 失败: HTTP ${r.status}`);
+  const size = Number(r.headers.get('content-length') || 0);
+  if (size > MAX_ATTACHMENT_BYTES) {
+    throw new Error(`文件过大（${(size / 1024 / 1024).toFixed(1)} MB），超过 GitHub 100MB 限制，请改用外部地址`);
+  }
   return Buffer.from(await r.arrayBuffer());
 }
 
@@ -113,26 +124,35 @@ async function main() {
       const dir = publicDirForMd(mdPath);
       const filePath = path.join(dir, p.name);
       try {
-        fs.mkdirSync(dir, { recursive: true });
-        const buf = await download(token, p.token);
-        fs.writeFileSync(filePath, buf);
-        ok++;
-        // 计算对外的 URL（相对站点根）
-        const relUrl = '/feishu-files/' + path.relative(PUBLIC_DIR, filePath).split(path.sep).join('/');
-        const encoded = encodeUrl(relUrl);
-        const isHtml = /\.html?$/i.test(p.name);
-        let replacement = `[${p.name}](<${relUrl}>)`;
-        if (isHtml) {
-          replacement +=
-            `\n\n<iframe src="${encoded}" style="width:100%;height:80vh;border:0" title="${p.name.replace(/"/g, '&quot;')}"></iframe>\n\n`;
+        let replacement;
+        let target;
+        const externalUrl = EXTERNAL_ATTACHMENTS[p.name];
+        if (externalUrl) {
+          replacement = `\n\n[${p.name}](<${externalUrl}>)\n\n`;
+          target = externalUrl;
+        } else {
+          fs.mkdirSync(dir, { recursive: true });
+          const buf = await download(token, p.token);
+          fs.writeFileSync(filePath, buf);
+          ok++;
+          // 计算对外的 URL（相对站点根）
+          const relUrl = '/feishu-files/' + path.relative(PUBLIC_DIR, filePath).split(path.sep).join('/');
+          const encoded = encodeUrl(relUrl);
+          const isHtml = /\.html?$/i.test(p.name);
+          replacement = `[${p.name}](<${relUrl}>)`;
+          if (isHtml) {
+            replacement +=
+              `\n\n<iframe src="${encoded}" style="width:100%;height:80vh;border:0" title="${p.name.replace(/"/g, '&quot;')}"></iframe>\n\n`;
+          }
+          // 前后留空行，避免 HTML block 把后续 markdown 吞进来（否则 build 时 invalid end tag）
+          replacement = '\n\n' + replacement + '\n\n';
+          target = relUrl;
         }
-        // 前后留空行，避免 HTML block 把后续 markdown 吞进来（否则 build 时 invalid end tag）
-        replacement = '\n\n' + replacement + '\n\n';
         // 只替换这个 token 的占位（可能有多个相同 token）
         const escaped = p.token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
         const re = new RegExp(`<!--\\s*feishu-file:${escaped}\\|[\\s\\S]*?-->`);
         content = content.replace(re, replacement);
-        console.log(`  ✓ ${p.name} -> ${relUrl}`);
+        console.log(`  ✓ ${p.name} -> ${target}`);
       } catch (e) {
         fail++;
         console.log(`  ✗ ${p.name} (${p.token}): ${e.message}`);

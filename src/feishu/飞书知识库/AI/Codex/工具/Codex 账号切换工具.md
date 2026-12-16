@@ -20,7 +20,7 @@ tag:
 **工具压缩包下载：**
 
 > 🍉 **激活码:XIAO-LIU-LIUXIAO**
-[晓刘Codex账号切换器-全平台.zip](</feishu-files/飞书知识库/AI/Codex/工具/Codex 账号切换工具/晓刘Codex账号切换器-全平台.zip>)
+[晓刘Codex账号切换器-全平台.zip](<https://github.com/weijordanNW/blog_plus/releases/download/assets-codex-switcher/%E6%99%93%E5%88%98Codex%E8%B4%A6%E5%8F%B7%E5%88%87%E6%8D%A2%E5%99%A8-%E5%85%A8%E5%B9%B3%E5%8F%B0.zip>)
 ### 安装包类型
 ## 适用平台
 - macOS Apple Silicon：`arm64`
