@@ -9,7 +9,7 @@ patchedDependencies:
     hash: i2x7ad3mxeae6mukgz74xad7vm
     path: patches/@feishux__api@0.3.3.patch
   '@feishux/doc-to-md@0.3.3':
-    hash: ngq7f7vzh5ri37vsfowo3dzavi
+    hash: o2mud3rve46hm5pruh5or3yske
     path: patches/@feishux__doc-to-md@0.3.3.patch
 
 importers:
@@ -6778,7 +6778,7 @@ snapshots:
     dependencies:
       '@elog/shared': 0.14.7
       '@feishux/api': 0.3.3(patch_hash=i2x7ad3mxeae6mukgz74xad7vm)
-      '@feishux/doc-to-md': 0.3.3(patch_hash=ngq7f7vzh5ri37vsfowo3dzavi)
+      '@feishux/doc-to-md': 0.3.3(patch_hash=o2mud3rve46hm5pruh5or3yske)
       '@feishux/shared': 0.3.3
       front-matter: 4.0.2
       tiny-async-pool: 1.3.0
@@ -6944,7 +6944,7 @@ snapshots:
     dependencies:
       '@feishux/shared': 0.3.3
 
-  '@feishux/doc-to-md@0.3.3(patch_hash=ngq7f7vzh5ri37vsfowo3dzavi)':
+  '@feishux/doc-to-md@0.3.3(patch_hash=o2mud3rve46hm5pruh5or3yske)':
     dependencies:
       '@feishux/api': 0.3.3(patch_hash=i2x7ad3mxeae6mukgz74xad7vm)
       '@feishux/shared': 0.3.3
