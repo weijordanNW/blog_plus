@@ -63,10 +63,14 @@ async function download(token, fileToken) {
   return Buffer.from(await r.arrayBuffer());
 }
 
-/** md 路径（src/feishu 下）→ public/feishu-files 下的目录 */
+/**
+ * md 路径（src/feishu 下）→ public/feishu-files 下的目录。
+ * 去掉每一段末尾空白：飞书标题可能带尾随空格，Git for Windows 无法跟踪尾随空格目录里的文件，会导致线上 404。
+ */
 function publicDirForMd(mdPath) {
   const rel = path.relative(FEISHU_OUTPUT, mdPath).replace(/\.md$/, '');
-  return path.join(PUBLIC_DIR, rel);
+  const segs = rel.split(path.sep).map((s) => s.replace(/\s+$/, ''));
+  return path.join(PUBLIC_DIR, ...segs);
 }
 
 function encodeUrl(p) {

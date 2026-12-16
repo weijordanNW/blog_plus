@@ -105,9 +105,19 @@ function main() {
     moved++;
     console.log(`  ↗ 移动 md: ${path.relative(rootDir, oldPath)} -> ${path.relative(rootDir, target)}`);
     // 附件跟着搬：old md 的 attachment 目录 → new
-    // 附件目录 = public/feishu-files/<relative md path without .md>
-    const relOld = path.relative(OUT_DIR, oldPath).replace(/\.md$/, '');
-    const relNew = path.relative(OUT_DIR, target).replace(/\.md$/, '');
+    // 附件目录 = public/feishu-files/<relative md path without .md>（每段去掉尾随空白，与 sync-feishu-files 保持一致）
+    const relOld = path
+      .relative(OUT_DIR, oldPath)
+      .replace(/\.md$/, '')
+      .split(path.sep)
+      .map((s) => s.replace(/\s+$/, ''))
+      .join(path.sep);
+    const relNew = path
+      .relative(OUT_DIR, target)
+      .replace(/\.md$/, '')
+      .split(path.sep)
+      .map((s) => s.replace(/\s+$/, ''))
+      .join(path.sep);
     const attOld = path.join(PUBLIC_FILES, relOld);
     const attNew = path.join(PUBLIC_FILES, relNew);
     if (fs.existsSync(attOld) && !fs.existsSync(attNew)) {

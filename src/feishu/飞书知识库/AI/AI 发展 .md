@@ -9,9 +9,9 @@ category:
 tag:
   - feishu
 ---
-[AI智能体四年技术演进.html](</feishu-files/飞书知识库/AI/AI 发展 /AI智能体四年技术演进.html>)
+[AI智能体四年技术演进.html](</feishu-files/飞书知识库/AI/AI 发展/AI智能体四年技术演进.html>)
 
-<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/AI/AI%20%E5%8F%91%E5%B1%95%20/AI%E6%99%BA%E8%83%BD%E4%BD%93%E5%9B%9B%E5%B9%B4%E6%8A%80%E6%9C%AF%E6%BC%94%E8%BF%9B.html" style="width:100%;height:80vh;border:0" title="AI智能体四年技术演进.html"></iframe>
+<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/AI/AI%20%E5%8F%91%E5%B1%95/AI%E6%99%BA%E8%83%BD%E4%BD%93%E5%9B%9B%E5%B9%B4%E6%8A%80%E6%9C%AF%E6%BC%94%E8%BF%9B.html" style="width:100%;height:80vh;border:0" title="AI智能体四年技术演进.html"></iframe>
 
 ![image](https://img.weijordan.cn/feishu/R99hbNPx8oWMCqxjaJScYironpv.png)
 

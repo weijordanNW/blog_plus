@@ -9,9 +9,9 @@ category:
 tag:
   - feishu
 ---
-[Dexie.js_让浏览器本地数据更易用.html](</feishu-files/飞书知识库/存储/Dexie.js /Dexie.js_让浏览器本地数据更易用.html>)
+[Dexie.js_让浏览器本地数据更易用.html](</feishu-files/飞书知识库/存储/Dexie.js/Dexie.js_让浏览器本地数据更易用.html>)
 
-<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E5%AD%98%E5%82%A8/Dexie.js%20/Dexie.js_%E8%AE%A9%E6%B5%8F%E8%A7%88%E5%99%A8%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E6%9B%B4%E6%98%93%E7%94%A8.html" style="width:100%;height:80vh;border:0" title="Dexie.js_让浏览器本地数据更易用.html"></iframe>
+<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E5%AD%98%E5%82%A8/Dexie.js/Dexie.js_%E8%AE%A9%E6%B5%8F%E8%A7%88%E5%99%A8%E6%9C%AC%E5%9C%B0%E6%95%B0%E6%8D%AE%E6%9B%B4%E6%98%93%E7%94%A8.html" style="width:100%;height:80vh;border:0" title="Dexie.js_让浏览器本地数据更易用.html"></iframe>
 
 ![image](https://img.weijordan.cn/feishu/OKaxbpFxPo1k3IxYEGBcjG5Envd.png)
 Dexie.js 是一个对浏览器原生数据库 IndexedDB 进行封装的轻量级 JavaScript 库。它的核心目标是解决原生 IndexedDB API 在开发体验上的诸多痛点，让你能用更简洁、现代的代码在浏览器中进行强大的本地数据存储与管理。

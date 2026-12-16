@@ -11,9 +11,9 @@ tag:
 ---
 
 
-[MySQL_超卖事故复盘.html](</feishu-files/飞书知识库/数据库/MySQL /从一家奶茶店讲透 MySQL 讲透系列 02/MySQL_超卖事故复盘.html>)
+[MySQL_超卖事故复盘.html](</feishu-files/飞书知识库/数据库/MySQL/从一家奶茶店讲透 MySQL 讲透系列 02/MySQL_超卖事故复盘.html>)
 
-<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL%20/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20MySQL%20%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2002/MySQL_%E8%B6%85%E5%8D%96%E4%BA%8B%E6%95%85%E5%A4%8D%E7%9B%98.html" style="width:100%;height:80vh;border:0" title="MySQL_超卖事故复盘.html"></iframe>
+<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20MySQL%20%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2002/MySQL_%E8%B6%85%E5%8D%96%E4%BA%8B%E6%95%85%E5%A4%8D%E7%9B%98.html" style="width:100%;height:80vh;border:0" title="MySQL_超卖事故复盘.html"></iframe>
 
 
 

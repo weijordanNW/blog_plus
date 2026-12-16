@@ -11,9 +11,9 @@ tag:
 ---
 
 
-[扫码点单首单排障全链路.html](</feishu-files/飞书知识库/数据库/MySQL /从一家奶茶店讲透 HTTP｜讲透系列 01/扫码点单首单排障全链路.html>)
+[扫码点单首单排障全链路.html](</feishu-files/飞书知识库/数据库/MySQL/从一家奶茶店讲透 HTTP｜讲透系列 01/扫码点单首单排障全链路.html>)
 
-<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL%20/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20HTTP%EF%BD%9C%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2001/%E6%89%AB%E7%A0%81%E7%82%B9%E5%8D%95%E9%A6%96%E5%8D%95%E6%8E%92%E9%9A%9C%E5%85%A8%E9%93%BE%E8%B7%AF.html" style="width:100%;height:80vh;border:0" title="扫码点单首单排障全链路.html"></iframe>
+<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20HTTP%EF%BD%9C%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2001/%E6%89%AB%E7%A0%81%E7%82%B9%E5%8D%95%E9%A6%96%E5%8D%95%E6%8E%92%E9%9A%9C%E5%85%A8%E9%93%BE%E8%B7%AF.html" style="width:100%;height:80vh;border:0" title="扫码点单首单排障全链路.html"></iframe>
 
 
 

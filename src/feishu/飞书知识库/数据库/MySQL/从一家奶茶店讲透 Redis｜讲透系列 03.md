@@ -11,9 +11,9 @@ tag:
 ---
 
 
-[Redis_缓存机制全景.html](</feishu-files/飞书知识库/数据库/MySQL /从一家奶茶店讲透 Redis｜讲透系列 03/Redis_缓存机制全景.html>)
+[Redis_缓存机制全景.html](</feishu-files/飞书知识库/数据库/MySQL/从一家奶茶店讲透 Redis｜讲透系列 03/Redis_缓存机制全景.html>)
 
-<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL%20/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20Redis%EF%BD%9C%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2003/Redis_%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E5%85%A8%E6%99%AF.html" style="width:100%;height:80vh;border:0" title="Redis_缓存机制全景.html"></iframe>
+<iframe src="/feishu-files/%E9%A3%9E%E4%B9%A6%E7%9F%A5%E8%AF%86%E5%BA%93/%E6%95%B0%E6%8D%AE%E5%BA%93/MySQL/%E4%BB%8E%E4%B8%80%E5%AE%B6%E5%A5%B6%E8%8C%B6%E5%BA%97%E8%AE%B2%E9%80%8F%20Redis%EF%BD%9C%E8%AE%B2%E9%80%8F%E7%B3%BB%E5%88%97%2003/Redis_%E7%BC%93%E5%AD%98%E6%9C%BA%E5%88%B6%E5%85%A8%E6%99%AF.html" style="width:100%;height:80vh;border:0" title="Redis_缓存机制全景.html"></iframe>
 
 
 
