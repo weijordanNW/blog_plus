@@ -26,7 +26,7 @@ const PLACEHOLDER_RE = /<!--\s*feishu-file:([^|\s]+)\|([\s\S]*?)\s*-->/g;
 const MAX_ATTACHMENT_BYTES = 100 * 1024 * 1024;
 const EXTERNAL_ATTACHMENTS = {
   '晓刘Codex账号切换器-全平台.zip':
-    'https://github.com/weijordanNW/blog_plus/releases/download/assets-codex-switcher/%E6%99%93%E5%88%98Codex%E8%B4%A6%E5%8F%B7%E5%88%87%E6%8D%A2%E5%99%A8-%E5%85%A8%E5%B9%B3%E5%8F%B0.zip',
+    'https://github.com/weijordanNW/blog_plus/releases/download/assets-codex-switcher/xiaoliu-codex-account-switcher.zip',
 };
 
 function loadEnv() {
